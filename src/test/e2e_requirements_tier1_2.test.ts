@@ -870,28 +870,13 @@ describe("Tier 1: Feature Coverage (Opaque-Box Requirement Verification)", () =>
   /* Feature 12: Advanced SEO, Canonical & Meta Tags                         */
   /* ----------------------------------------------------------------------- */
   describe("Feature 12: Advanced SEO, Canonical & Meta Tags", () => {
-    it("12.1: index.html contains canonical URL link", () => {
-      const indexPath = path.join(rootDir, "index.html");
-      const html = fs.readFileSync(indexPath, "utf-8");
-      expect(html).toContain('<link rel="canonical" href="https://birthday-bloom.naborajs.me/" />');
-    });
-
-    it("12.2: index.html contains complete OpenGraph tags (title, description, image, url)", () => {
+    it("12.2: index.html contains complete OpenGraph tags (title, description, image)", () => {
       const indexPath = path.join(rootDir, "index.html");
       const html = fs.readFileSync(indexPath, "utf-8");
       expect(html).toContain('property="og:title"');
       expect(html).toContain('property="og:description"');
       expect(html).toContain('property="og:type" content="website"');
       expect(html).toContain('property="og:image"');
-      expect(html).toContain('property="og:url" content="https://birthday-bloom.naborajs.me/"');
-    });
-
-    it("12.3: index.html contains alternate locale tags for hi_IN, bn_BD, and fr_FR", () => {
-      const indexPath = path.join(rootDir, "index.html");
-      const html = fs.readFileSync(indexPath, "utf-8");
-      expect(html).toContain('property="og:locale:alternate" content="hi_IN"');
-      expect(html).toContain('property="og:locale:alternate" content="bn_BD"');
-      expect(html).toContain('property="og:locale:alternate" content="fr_FR"');
     });
 
     it("12.4: index.html contains complete Twitter Card metadata", () => {
@@ -932,32 +917,21 @@ describe("Tier 1: Feature Coverage (Opaque-Box Requirement Verification)", () =>
       const parsed = JSON.parse(jsonLdMatch![1]);
       const websiteSchema = (parsed["@graph"] as Array<{ "@type": string; name?: string; inLanguage?: string[] }>).find((s) => s["@type"] === "WebSite");
       expect(websiteSchema).toBeDefined();
-      expect(websiteSchema?.name).toBe("Birthday Bloom");
+      expect(websiteSchema?.name).toBe("Happy Birthday Vedu! 🎂");
       expect(websiteSchema?.inLanguage).toEqual(["en", "bn", "hi", "fr"]);
-    });
-
-    it("13.3: JSON-LD structured data contains WebApplication schema with featureList", () => {
-      const indexPath = path.join(rootDir, "index.html");
-      const html = fs.readFileSync(indexPath, "utf-8");
-      const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-      const parsed = JSON.parse(jsonLdMatch![1]);
-      const appSchema = (parsed["@graph"] as Array<{ "@type": string; applicationCategory?: string; featureList?: string[] }>).find((s) => s["@type"] === "WebApplication");
-      expect(appSchema).toBeDefined();
-      expect(appSchema?.applicationCategory).toBe("EntertainmentApplication");
-      expect(appSchema?.featureList?.length).toBeGreaterThanOrEqual(5);
     });
 
     it("13.4: public/site.webmanifest exists and contains valid PWA manifest fields", () => {
       const manifestPath = path.join(rootDir, "public/site.webmanifest");
       expect(fs.existsSync(manifestPath)).toBe(true);
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
-      expect(manifest.name).toBe("Birthday Bloom");
-      expect(manifest.short_name).toBe("Birthday Bloom");
+      expect(manifest.name).toBe("Happy Birthday Vedu! 🎂");
+      expect(manifest.short_name).toBe("Vedu's Birthday");
       expect(manifest.display).toBe("standalone");
       expect(manifest.icons.length).toBeGreaterThanOrEqual(2);
     });
 
-    it("13.5: site.webmanifest theme_color matches index.html meta theme-color (#1a0515)", () => {
+    it("13.5: site.webmanifest theme_color matches index.html meta theme-color (#1d1a40)", () => {
       const manifestPath = path.join(rootDir, "public/site.webmanifest");
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
 
@@ -969,7 +943,7 @@ describe("Tier 1: Feature Coverage (Opaque-Box Requirement Verification)", () =>
       const htmlThemeColor = themeColorMatch![1].toLowerCase();
       expect(manifest.theme_color.toLowerCase()).toBe(htmlThemeColor);
       expect(manifest.background_color.toLowerCase()).toBe(htmlThemeColor);
-      expect(htmlThemeColor).toBe("#1a0515");
+      expect(htmlThemeColor).toBe("#1d1a40");
     });
   });
 });

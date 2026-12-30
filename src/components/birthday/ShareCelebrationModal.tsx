@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState } from 'react';
 import { motion, AnimatePresence, useIsPresent } from 'framer-motion';
 import { useBirthdayStore, type RelationshipType } from '@/features/core/store/useBirthdayStore';
 import { useTranslation, type SupportedLanguage } from '@/i18n';
+import { usePersonalCopy } from '@/hooks/use-personal-copy';
 import { DEFAULT_SITE_URL } from '@/utils/urlUtils';
 import { Modal } from './Modal';
 import { 
@@ -33,10 +34,11 @@ export const ShareCelebrationModal: React.FC<ShareCelebrationModalProps> = ({ is
 
 const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose'>> = ({ onClose }) => {
   const { config } = useBirthdayStore();
+  const copy = usePersonalCopy();
   const { language, isBengali, isHindi, isFrench } = useTranslation();
   
   const [customName, setCustomName] = useState(config.name || '');
-  const [customRel, setCustomRel] = useState<RelationshipType>(config.relationship || 'partner');
+  const [customRel, setCustomRel] = useState<RelationshipType>(config.relationship || 'cousin');
   const [customLang, setCustomLang] = useState<SupportedLanguage>(
     (language as SupportedLanguage) || 'en'
   );
@@ -50,7 +52,7 @@ const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose
     // Reopened before the exit animation ended: this is still the old instance, so reset it by hand
     if (isPresent) {
       setCustomName(config.name || '');
-      setCustomRel(config.relationship || 'partner');
+      setCustomRel(config.relationship || 'cousin');
       setCustomLang((language as SupportedLanguage) || 'en');
       setCustomSender(config.senderName || '');
       setActiveTab('share');
@@ -93,28 +95,28 @@ const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose
 
   const activeShareUrl = generateShareUrl(
     activeTab === 'customize' ? customName : (config.name || ''),
-    activeTab === 'customize' ? customRel : (config.relationship || 'partner'),
+    activeTab === 'customize' ? customRel : (config.relationship || 'cousin'),
     activeTab === 'customize' ? customLang : (language || 'en'),
     activeTab === 'customize' ? customSender : (config.senderName || '')
   );
 
   const targetName = activeTab === 'customize' ? customName : (config.name || '');
   
-  const shareText = targetName
+  const shareText = copy && activeTab === 'share' ? copy.shareText : targetName
     ? (isFrench 
-        ? `✨ Venez célébrer l'anniversaire magique de ${targetName} sur Birthday Bloom ! 🎂🎉`
+        ? `✨ Venez célébrer l'anniversaire magique de ${targetName} ! 🎂🎉`
         : isBengali
-          ? `✨ ${targetName}-এর জাদুকরী জন্মদিনের উদযাপনে যোগ দিন Birthday Bloom-এ! 🎂🎉`
+          ? `✨ ${targetName}-এর জাদুকরী জন্মদিনের উদযাপনে যোগ দিন! 🎂🎉`
           : isHindi
-            ? `✨ ${targetName} के जादुई जन्मदिन के जश्न में शामिल हों Birthday Bloom पर! 🎂🎉`
-            : `✨ Join me in celebrating ${targetName}'s magical birthday surprise on Birthday Bloom! 🎂🎉`)
+            ? `✨ ${targetName} के जादुई जन्मदिन के जश्न में शामिल हों! 🎂🎉`
+            : `✨ Join me in celebrating ${targetName}'s birthday surprise! 🎂🎉`)
     : (isFrench
-        ? `✨ Découvrez cette expérience magique de célébration d'anniversaire sur Birthday Bloom ! 🎂🎉`
+        ? `✨ Découvrez cette expérience magique de célébration d'anniversaire ! 🎂🎉`
         : isBengali
-          ? `✨ Birthday Bloom-এ একটি অসাধারণ জাদুকরী জন্মদিনের ওয়েবসাইটের অভিজ্ঞতা নিন! 🎂🎉`
+          ? `✨ একটি অসাধারণ জাদুকরী জন্মদিনের ওয়েবসাইটের অভিজ্ঞতা নিন! 🎂🎉`
           : isHindi
-            ? `✨ Birthday Bloom पर एक जादुई जन्मदिन का उत्सव देखें! 🎂🎉`
-            : `✨ Check out this magical cinematic birthday celebration experience on Birthday Bloom! 🎂🎉`);
+            ? `✨ एक जादुई जन्मदिन का उत्सव देखें! 🎂🎉`
+            : `✨ Check out this magical cinematic birthday celebration! 🎂🎉`);
 
   const copied = copyResult?.url === activeShareUrl ? copyResult.copied : undefined;
   useEffect(() => {
@@ -141,7 +143,7 @@ const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: `Birthday Bloom — ${targetName || 'Magical Celebration'}`,
+          title: targetName ? `Happy Birthday ${targetName}! 🎂` : 'Happy Birthday! 🎂',
           text: shareText,
           url: activeShareUrl,
         });
@@ -165,7 +167,7 @@ const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose
   };
 
   const shareToTwitter = () => {
-    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(activeShareUrl)}&hashtags=BirthdayBloom,HappyBirthday`;
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(activeShareUrl)}&hashtags=HappyBirthday`;
     openShareWindow(url);
   };
 
@@ -225,10 +227,10 @@ const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose
               <Share2 className="text-primary" size={28} />
             </div>
             <h3 id="share-modal-title" className="font-display text-2xl sm:text-3xl font-black text-white">
-              {isFrench ? "Partager la Célébration ✨" : isBengali ? "উদযাপন শেয়ার করুন ✨" : isHindi ? "जश्न शेयर करें ✨" : "Share Celebration ✨"}
+              {copy ? copy.shareTitle : isFrench ? "Partager la Célébration ✨" : isBengali ? "উদযাপন শেয়ার করুন ✨" : isHindi ? "जश्न शेयर करें ✨" : "Share Celebration ✨"}
             </h3>
             <p className="text-white/60 text-xs sm:text-sm mt-1">
-              {isFrench 
+              {copy ? copy.shareSubtitle : isFrench 
                 ? "Envoyez cette surprise magique ou créez-en une nouvelle pour vos proches"
                 : isBengali
                   ? "এই জাদুকরী সারপ্রাইজটি পাঠান বা প্রিয়জনের জন্য নতুন তৈরি করুন"
@@ -289,7 +291,7 @@ const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose
                   type="text"
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
-                  placeholder="e.g. Sophia, Rahul, Ananya"
+                  placeholder="Birthday star's name"
                   className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-white/30 text-sm focus:border-primary transition-colors"
                 />
               </div>
@@ -305,7 +307,7 @@ const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose
                     onChange={(e) => setCustomRel(e.target.value as RelationshipType)}
                     className="w-full px-3 py-2.5 rounded-xl bg-[#1a0515] border border-white/15 text-white text-xs sm:text-sm focus:border-primary transition-colors"
                   >
-                    <option value="partner">Partner / Love 💖</option>
+                    <option value="cousin">Cousin 🤜🤛</option>
                     <option value="friend">Best Friend / Bestie 🎉</option>
                     <option value="brother">Brother 🤜🤛</option>
                     <option value="sister">Sister 🌸</option>
@@ -346,7 +348,7 @@ const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose
                   type="text"
                   value={customSender}
                   onChange={(e) => setCustomSender(e.target.value)}
-                  placeholder="e.g. Alex"
+                  placeholder="Your name"
                   className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-white/30 text-sm focus:border-primary transition-colors"
                 />
               </div>
@@ -447,7 +449,7 @@ const ShareCelebrationDialog: React.FC<Pick<ShareCelebrationModalProps, 'onClose
           {/* Footer Branding */}
           <div className="mt-6 text-center text-[10px] text-white/70 tracking-wider uppercase flex items-center justify-center gap-1.5">
             <Heart size={10} className="text-primary fill-primary" />
-            <span>Birthday Bloom • Crafted with Love</span>
+            <span>{copy ? copy.footerNote : 'Made with love'}</span>
             <Globe size={10} className="text-white/70" />
           </div>
         </motion.div>

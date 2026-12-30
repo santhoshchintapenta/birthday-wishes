@@ -5,6 +5,7 @@ import { hiTranslations } from "./locales/hi";
 import { bnTranslations } from "./locales/bn";
 import { frTranslations } from "./locales/fr";
 import { SupportedLanguage, normalizeLanguage } from "./languageUtils";
+import { PERSONAL, PERSONAL_TRANSLATIONS, fillPlaceholders } from "@/config/personal";
 
 export type { SupportedLanguage };
 export { normalizeLanguage };
@@ -67,11 +68,14 @@ export const getTranslationValue = (lang: string, keyPath: string, params?: Reco
 };
 
 export const useTranslation = () => {
-    const rawLanguage = useBirthdayStore(state => state.config.language);
+    const { language: rawLanguage, relationship, name, senderName } = useBirthdayStore(state => state.config);
     const language = normalizeLanguage(rawLanguage);
+    const isPersonal = language === 'en' && relationship === PERSONAL.relationship;
     const currentTranslations = translations[language] || enTranslations;
 
     const t = (keyPath: string, params?: Record<string, string | number>): string => {
+        const personal = isPersonal ? PERSONAL_TRANSLATIONS[keyPath] : undefined;
+        if (personal !== undefined) return interpolate(fillPlaceholders(personal, name, senderName), params);
         return getTranslationValue(language, keyPath, params);
     };
 

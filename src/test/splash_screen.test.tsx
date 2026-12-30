@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { SplashScreen } from "@/components/birthday/SplashScreen";
 import { translations } from "@/i18n";
+import { PERSONAL_TRANSLATIONS } from "@/config/personal";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 
 const sounds = vi.hoisted(() => ({ startMusic: vi.fn(), playPop: vi.fn() }));
@@ -20,7 +21,7 @@ describe("SplashScreen", () => {
 
     it("has one native button and keeps the headings out of it", () => {
         render(<SplashScreen onStart={vi.fn()} />);
-        const button = screen.getByRole("button", { name: translations.en.splash.tapAnywhereToBegin });
+        const button = screen.getByRole("button", { name: PERSONAL_TRANSLATIONS["splash.tapAnywhereToBegin"] });
         expect(button.tagName).toBe("BUTTON");
         for (const heading of screen.getAllByRole("heading")) {
             expect(heading.closest("button, [role='button']")).toBeNull();
@@ -45,7 +46,13 @@ describe("SplashScreen", () => {
         expect(onStart).toHaveBeenCalledTimes(1);
     });
 
-    it.each(["en", "fr", "bn", "hi"] as const)("shows the subtitle in %s", (language) => {
+    it("greets Vedu and names the sender", () => {
+        render(<SplashScreen onStart={vi.fn()} />);
+        expect(screen.getByText("Hey Vedu! I've got a little surprise for you.")).toBeTruthy();
+        expect(screen.getByText("From your cousin, Santhosh")).toBeTruthy();
+    });
+
+    it.each(["fr", "bn", "hi"] as const)("shows the subtitle in %s", (language) => {
         setLanguage(language);
         render(<SplashScreen onStart={vi.fn()} />);
         expect(screen.getByText(translations[language].splash.madeWithLove)).toBeTruthy();

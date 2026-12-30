@@ -8,6 +8,7 @@ import {
 } from "framer-motion";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useTranslation } from "@/i18n";
+import { usePersonalCopy } from "@/hooks/use-personal-copy";
 import { useTimers } from "@/hooks/use-timers";
 import { getWishDeck, WRITE_YOUR_OWN_CARD, type WishTemplate } from "@/config/wishTemplates";
 import { splitGraphemes } from "@/utils/textUtils";
@@ -229,14 +230,15 @@ export const WishDeck = () => {
     const { config } = useBirthdayStore();
     const { isHindi, isBengali, isFrench } = useTranslation();
     
-    const { name, relationship } = config;
+    const { name, relationship, senderName } = config;
+    const copy = usePersonalCopy();
     const primaryColor = config.favoriteColor || "#FF6B6B";
 
     // Build the deck once per relationship/name combo
     const deck = useMemo(() => {
-        const templates = getWishDeck(relationship, name);
+        const templates = getWishDeck(relationship, name, senderName);
         return [...templates, { ...WRITE_YOUR_OWN_CARD, text: "" }];
-    }, [relationship, name]);
+    }, [relationship, name, senderName]);
 
     // Random rotations for each card in the deck (pre-computed for stability)
     const rotations = useMemo(
@@ -274,7 +276,7 @@ export const WishDeck = () => {
     }, []);
 
     // Heading text
-    const heading = isBengali
+    const heading = copy ? copy.wishDeckTitle : isBengali
         ? "আপনার জন্য অফুরন্ত শুভকামনা ✨"
         : isHindi
         ? "आपके लिए ढेरों दुआएं ✨"
@@ -282,7 +284,7 @@ export const WishDeck = () => {
         ? "Vœux pour toi ✨"
         : "Wishes for You ✨";
 
-    const wishLabel = isBengali ? `${name}-এর জন্য জন্মদিনের শুভেচ্ছা লিখুন`
+    const wishLabel = copy ? copy.wishDeckLabel : isBengali ? `${name}-এর জন্য জন্মদিনের শুভেচ্ছা লিখুন`
         : isHindi ? `${name} के लिए जन्मदिन की शुभकामना लिखें`
         : isFrench ? `Écris un vœu d’anniversaire pour ${name}`
         : `Write a birthday wish for ${name}`;
@@ -328,7 +330,7 @@ export const WishDeck = () => {
 
     const triggerRelease = () => {
         // Spawn particles
-        const emojis = ["✨", "💖", "🌟", "💫", "🎉", "💕", "⭐"];
+        const emojis = copy ? ["✨", "🎈", "🌟", "💫", "🎉", "🎊", "⭐"] : ["✨", "💖", "🌟", "💫", "🎉", "💕", "⭐"];
         const particles = Array.from({ length: 14 }, (_, i) => ({
             id: i,
             x: (Math.random() - 0.5) * 200,
@@ -625,10 +627,10 @@ export const WishDeck = () => {
                         💫
                     </motion.div>
                     <h3 className="text-3xl sm:text-4xl font-display font-black text-white mb-4">
-                        {isBengali ? "শুভকামনা পাঠানো হয়েছে!" : isHindi ? "शुभकामना भेज दी गई!" : isFrench ? "Vœu envoyé !" : "Wish Sent!"}
+                        {copy ? copy.wishSentTitle : isBengali ? "শুভকামনা পাঠানো হয়েছে!" : isHindi ? "शुभकामना भेज दी गई!" : isFrench ? "Vœu envoyé !" : "Wish Sent!"}
                     </h3>
                     <p className="text-white/50 text-lg mb-8 max-w-xs mx-auto">
-                        {isBengali
+                        {copy ? copy.wishSentText : isBengali
                             ? "আপনার ভালোবাসা মহাবিশ্বে ছড়িয়ে পড়েছে ✨"
                             : isHindi
                             ? "आपका प्यार ब्रह्मांड में फैल गया ✨"

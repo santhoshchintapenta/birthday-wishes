@@ -14,10 +14,10 @@ import { CakeCutting } from "./CakeCutting";
 import { HeartTree } from "./HeartTree";
 import { BirthdayQuiz } from "./BirthdayQuiz";
 import { FinalSurprise } from "./FinalSurprise";
-import { VideoGallery } from "./VideoGallery";
 import { ShareCelebrationModal } from "./ShareCelebrationModal";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useTranslation } from "@/i18n";
+import { usePersonalCopy } from "@/hooks/use-personal-copy";
 import { Car, Trophy, Share2 } from "lucide-react";
 import { BalloonPopGame } from "./BalloonPopGame";
 import { EnvelopeLetterScene } from "./EnvelopeLetterScene";
@@ -47,13 +47,14 @@ export const MainBirthday = () => {
     const { config } = useBirthdayStore();
     const { t, isHindi, isBengali, isFrench } = useTranslation();
     const { name, age, relationship, favoriteColor, senderName } = config;
+    const copy = usePersonalCopy();
     const isMobile = useIsMobile();
     const reduceMotion = useReducedMotion();
     const shouldAnimate = !isMobile && !reduceMotion;
     const primaryColor = favoriteColor || '#FF6B6B';
     const emojiKit = useMemo(() => getTemplateEmojiKit(config), [config]);
     const specialCode = useMemo(() => {
-        const template = relationship === 'partner' ? 'LOVE' : relationship === 'friend' ? 'LEGEND' : 'HOME';
+        const template = relationship === 'partner' ? 'LOVE' : relationship === 'friend' ? 'LEGEND' : relationship === 'cousin' ? 'BRO' : 'HOME';
         const interestMap = [
             { key: 'car', code: 'RIDE' },
             { key: 'music', code: 'BEATS' },
@@ -162,8 +163,9 @@ export const MainBirthday = () => {
       <Sparkles count={sparkleCount}/>
 
       
-      {megaSurprise && (<div className="fixed inset-0 z-[100] bg-white/20 backdrop-blur-sm pointer-events-none animate-flash flex items-center justify-center">
-          <p role="status" aria-live="assertive" className="text-6xl md:text-9xl font-black text-white drop-shadow-2xl animate-bounce">MEGA SURPRISE! 🎊</p>
+      {megaSurprise && (<div className="fixed inset-0 z-[100] pointer-events-none flex items-center justify-center">
+          <div className="absolute inset-0 bg-white/20 backdrop-blur-sm animate-flash"/>
+          <p role="status" aria-live="assertive" className={`relative font-black text-white text-center px-4 drop-shadow-2xl animate-bounce ${copy ? "text-4xl md:text-8xl" : "text-6xl md:text-9xl"}`}>{copy ? copy.megaSurprise : "MEGA SURPRISE! 🎊"}</p>
         </div>)}
 
       {/* No AnimatePresence here: during steady clicking it would keep removed emojis on the page and break the cap */}
@@ -321,11 +323,11 @@ export const MainBirthday = () => {
       {/* Interactive Celebration Buttons */}
       <section className="relative z-20 flex flex-wrap justify-center gap-4 sm:gap-6 px-4 pb-32">
         {[
-            { label: isFrench ? "🎊 Canon !" : isBengali ? "🎊 কামান!" : isHindi ? "🎊 तोप!" : "🎊 Cannon!", color: primaryColor, action: fireCannon },
-            { label: isFrench ? "🎈 Fête !" : isBengali ? "🎈 পার্টি!" : isHindi ? "🎈 पार्टी!" : "🎈 Party!", color: "hsl(45, 100%, 50%)", action: fireConfetti },
-            { label: isFrench ? "💫 Amour !" : isBengali ? "💫 ভালোবাসা!" : isHindi ? "💫 प्यार!" : "💫 Love!", color: "hsl(200, 80%, 50%)", action: () => { for (let i = 0; i < 5; i++)
+            { label: isFrench ? "🎊 Canon !" : isBengali ? "🎊 কামান!" : isHindi ? "🎊 तोप!" : "🎊 Cannon!", color: copy ? "#8B72E8" : primaryColor, action: fireCannon },
+            { label: isFrench ? "🎈 Fête !" : isBengali ? "🎈 পার্টি!" : isHindi ? "🎈 पार्टी!" : "🎈 Party!", color: "#E0A526", action: fireConfetti },
+            { label: isFrench ? "💫 Amour !" : isBengali ? "💫 ভালোবাসা!" : isHindi ? "💫 प्यार!" : copy ? "🔥 Let's Gooo!" : "💫 Love!", color: "#4F8FE8", action: () => { for (let i = 0; i < 5; i++)
                     addTimer(addEmoji, i * 200); } },
-            { label: isFrench ? "💌 Partager !" : isBengali ? "💌 শেয়ার!" : isHindi ? "💌 शेयर!" : "💌 Share!", color: "hsl(320, 85%, 55%)", action: () => setShareOpen(true) }
+            { label: isFrench ? "💌 Partager !" : isBengali ? "💌 শেয়ার!" : isHindi ? "💌 शेयर!" : "💌 Share!", color: "#D965A3", action: () => setShareOpen(true) }
         ].map((btn, i) => (<motion.button key={i} whileHover={shouldAnimate ? { scale: 1.08, y: -4 } : undefined} whileTap={{ scale: 0.94 }} onClick={() => { btn.action(); addEmoji(); }} className="px-8 sm:px-12 py-4 sm:py-6 rounded-full text-lg sm:text-2xl font-black text-white shadow-2xl transition-all border border-white/20 will-change-transform" style={{
                 background: `linear-gradient(135deg, ${btn.color}cc, ${btn.color}88)`,
                 boxShadow: `0 15px 40px -10px ${btn.color}50, inset 0 1px 0 rgba(255,255,255,0.4)`
@@ -336,10 +338,6 @@ export const MainBirthday = () => {
 
       {config.showHeartTreeSection && <HeartTree delay={500}/>}
       
-      {config.showVideoSection && <VideoGallery />}
-
-      
-
       {config.showFinalSurprise && <FinalSurprise />}
 
       <footer className="relative z-20 text-center py-20 bg-gradient-to-t from-black/60 to-transparent w-full">
@@ -350,16 +348,16 @@ export const MainBirthday = () => {
             className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white/90 text-xs sm:text-sm font-semibold tracking-wider transition-all duration-300 shadow-xl hover:scale-105"
           >
             <Share2 size={16} className="text-primary" />
-            <span>{isFrench ? "Partager ou Créer une Surprise ✨" : isBengali ? "সারপ্রাইজ শেয়ার বা নতুন তৈরি করুন ✨" : isHindi ? "सरप्राइज शेयर करें या नया बनाएं ✨" : "Share Surprise or Create Yours ✨"}</span>
+            <span>{copy ? copy.shareButton : isFrench ? "Partager ou Créer une Surprise ✨" : isBengali ? "সারপ্রাইজ শেয়ার বা নতুন তৈরি করুন ✨" : isHindi ? "सरप्राइज शेयर करें या नया बनाएं ✨" : "Share Surprise or Create Yours ✨"}</span>
           </button>
         </div>
         <p className="text-white/75 text-sm tracking-[0.15em]">
-          {isFrench ? "Avec amour de" : isBengali ? "ভালোবাসায়" : isHindi ? "प्यार से" : "With love from"}{' '}
-          <span className="text-white/90 font-semibold">{senderName || 'Someone Special'}</span>
+          {copy ? <span className="text-white/90 font-semibold">{copy.signature}</span> : <>
+            {isFrench ? "Avec amour de" : isBengali ? "ভালোবাসায়" : isHindi ? "प्यार से" : "With love from"}{' '}
+            <span className="text-white/90 font-semibold">{senderName || 'Someone Special'}</span>
+          </>}
         </p>
-        <p className="mt-2 text-white/70 text-[10px] tracking-[0.3em] uppercase">
-          Birthday Bloom ✨
-        </p>
+        {copy && <p className="mt-2 text-white/70 text-xs tracking-wider">{copy.footerNote}</p>}
       </footer>
 
       <ShareCelebrationModal isOpen={shareOpen} onClose={() => setShareOpen(false)} />

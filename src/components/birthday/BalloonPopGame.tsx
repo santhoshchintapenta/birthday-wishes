@@ -4,6 +4,7 @@ import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useSoundManager } from "./SoundManager";
 import { useConfetti } from "./Confetti";
 import { useTranslation } from "@/i18n";
+import { usePersonalCopy } from "@/hooks/use-personal-copy";
 import { Sparkles, RotateCcw, PartyPopper } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -25,9 +26,11 @@ export const BalloonPopGame = () => {
 
     const relationship = config.relationship || "partner";
     const primaryColor = config.favoriteColor || "#FF2A6D";
+    const copy = usePersonalCopy();
 
     // 4 words for 4 balloons customized to relationship and language
     const words = useMemo(() => {
+        if (copy) return copy.balloonWords;
         if (isFrench) {
             if (relationship === "partner") return ["Tu", "es", "mon", "tout ! 💖"];
             if (relationship === "friend") return ["Tu", "es", "une", "légende ! 🚀"];
@@ -69,7 +72,7 @@ export const BalloonPopGame = () => {
         if (relationship === "grandfather" || relationship === "grandmother") return ["You", "are", "our", "pride! 🏅🌟"];
         if (relationship === "mentor" || relationship === "colleague") return ["You", "are", "an", "inspiration! 🎯✨"];
         return ["You", "are", "our", "treasure! 🌟💝"];
-    }, [relationship, isHindi, isBengali, isFrench]);
+    }, [copy, relationship, isHindi, isBengali, isFrench]);
 
     const [poppedIds, setPoppedIds] = useState<number[]>([]);
     // A popped balloon stays clickable while it fades out, with the handler it had before the pop
@@ -77,10 +80,10 @@ export const BalloonPopGame = () => {
 
     // The words follow the language and relationship, so only the popped ids are kept in state
     const balloons: BalloonItem[] = useMemo(() => [
-        { id: 0, color: "#FF4D6D", lightColor: "#FFAAA6", word: words[0] || "You", delay: 0 },
-        { id: 1, color: "#6C5CE7", lightColor: "#A29BFE", word: words[1] || "are", delay: 0.3 },
-        { id: 2, color: "#00CEC9", lightColor: "#81ECEC", word: words[2] || "so", delay: 0.6 },
-        { id: 3, color: "#FDCB6E", lightColor: "#FFEAA7", word: words[3] || "special! 💖", delay: 0.9 },
+        { id: 0, color: "#F48FC1", lightColor: "#FFDCEC", word: words[0] || "You", delay: 0 },
+        { id: 1, color: "#A78BFA", lightColor: "#E0D7FF", word: words[1] || "are", delay: 0.3 },
+        { id: 2, color: "#7DB8FF", lightColor: "#DCEBFF", word: words[2] || "so", delay: 0.6 },
+        { id: 3, color: "#F7C75B", lightColor: "#FFF3CF", word: words[3] || "special! 💖", delay: 0.9 },
     ].map((balloon) => ({ ...balloon, isPopped: poppedIds.includes(balloon.id) })), [words, poppedIds]);
 
     const poppedCount = balloons.filter((b) => b.isPopped).length;
@@ -238,7 +241,7 @@ export const BalloonPopGame = () => {
                                         <div
                                             className="relative w-24 h-32 sm:w-28 sm:h-36 rounded-[50%] shadow-[0_15px_35px_rgba(0,0,0,0.6)] flex items-center justify-center transition-transform group-hover:scale-105"
                                             style={{
-                                                background: `radial-gradient(circle at 35% 30%, ${balloon.lightColor} 0%, ${balloon.color} 70%, #1a0515 100%)`,
+                                                background: `radial-gradient(circle at 35% 30%, ${balloon.lightColor} 0%, ${balloon.color} 70%, #2b2458 100%)`,
                                                 boxShadow: `0 15px 35px -5px ${balloon.color}80, 0 0 25px ${balloon.color}40`,
                                             }}
                                         >

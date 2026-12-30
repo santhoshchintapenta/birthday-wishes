@@ -1,3 +1,5 @@
+import { PERSONAL_LETTER } from "./personal";
+
 export const EMOTIONAL_LETTERS = {
     partner: {
         male: (name: string) => `My King, My Strength, My Forever ${name},
@@ -171,14 +173,9 @@ Wishing you a birthday as fabulous, vibrant, and loving as you are! 🌺💃
 
 With Lots of Love,
 [Your Name]`,
-    cousin: (name: string) => `To My Favorite Cousin & Partner in Crime, Dear ${name},
-
-Part Family, part best friend, and 100% chaotic fun! From childhood family get-togethers to life's latest adventures, having you in my corner has made everything 10x better.
-
-Here's to another year of legendary memories, inside jokes, and leveling up together! 🎮⚡
-
-Your Favorite Cousin,
-[Your Name]`,
+    cousin: (name: string) => PERSONAL_LETTER
+        .replace(/\{name\}/g, name)
+        .replace(/\{sender\}/g, "[Your Name]"),
     son: (name: string) => `To My Wonderful Son & Brightest Star, Dear ${name},
 
 Watching you grow, achieve, and walk through this world with honor and kindness is the greatest joy and pride of our Family. You make me prouder than words can describe.

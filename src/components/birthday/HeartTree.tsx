@@ -7,6 +7,7 @@ import { HINDI_SPECIAL_QUOTES } from "@/config/hindiTemplates";
 import { BENGALI_SPECIAL_QUOTES } from "@/config/bengaliTemplates";
 import { FRENCH_SPECIAL_QUOTES } from "@/config/frenchTemplates";
 import { useTranslation } from "@/i18n";
+import { usePersonalCopy } from "@/hooks/use-personal-copy";
 import { useTimers } from "@/hooks/use-timers";
 import { isRealImageUrl, normalizeImageUrl } from "@/utils/mediaUtils";
 
@@ -130,6 +131,7 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
     const { relationship, gender, photos = [] } = config;
     const validPhotos = useMemo(() => photos.map(p => normalizeImageUrl(p)).filter(p => isRealImageUrl(p)), [photos]);
     const { isHindi, isBengali, isFrench } = useTranslation();
+    const copy = usePersonalCopy();
     const primaryColor = config.favoriteColor || 'hsl(330, 90%, 75%)';
     const { playPop } = useSoundManager();
 
@@ -229,7 +231,7 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
         if (stage < 3) return;
         const messages = isFrench ? FRENCH_HEART_MESSAGES : isBengali ? BENGALI_HEART_MESSAGES : isHindi ? HINDI_HEART_MESSAGES : HEART_MESSAGES;
         const quoteFromTemplate = quotesPool.length > 0 ? quotesPool[Math.floor(i / 2) % quotesPool.length] : undefined;
-        setActiveMsg(i % 2 === 0 && quoteFromTemplate ? quoteFromTemplate : (messages[i] ?? quoteFromTemplate ?? messages[0]));
+        setActiveMsg(copy ? copy.heartTree[i % copy.heartTree.length] : i % 2 === 0 && quoteFromTemplate ? quoteFromTemplate : (messages[i] ?? quoteFromTemplate ?? messages[0]));
         playPop();
         // The previous leaf must not hide this message early
         clearTimers();
@@ -376,13 +378,13 @@ export const HeartTree = ({ delay = 0 }: HeartTreeProps) => {
                     <AnimatePresence>
                         {activeMsg && (
                             <motion.div
-                                initial={{ opacity: 0, scale: 0.5, y: 20 }}
-                                animate={{ opacity: 1, scale: 1, y: 0 }}
-                                exit={{ opacity: 0, scale: 0.5, y: -20 }}
-                                style={{ position: "absolute", left: "50%", top: "8%", transform: "translateX(-50%)", zIndex: 50, width: "min(300px, 90%)", pointerEvents: "none" }}
+                                initial={{ opacity: 0, scale: 0.5, x: "-50%", y: 20 }}
+                                animate={{ opacity: 1, scale: 1, x: "-50%", y: 0 }}
+                                exit={{ opacity: 0, scale: 0.5, x: "-50%", y: -20 }}
+                                style={{ position: "absolute", left: "50%", top: "8%", zIndex: 50, width: "min(300px, 90%)", pointerEvents: "none" }}
                             >
                                 <div style={{
-                                    background: "rgba(255,255,255,0.1)",
+                                    background: "rgba(43,36,88,0.88)",
                                     backdropFilter: "blur(24px)",
                                     WebkitBackdropFilter: "blur(24px)",
                                     border: "1px solid rgba(255,255,255,0.2)",

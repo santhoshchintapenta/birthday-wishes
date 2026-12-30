@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTranslation } from "@/i18n";
+import { usePersonalCopy } from "@/hooks/use-personal-copy";
 import { Sparkles } from "lucide-react";
 import { getGoogleDriveThumbnailUrl, isRealImageUrl, normalizeImageUrl } from "@/utils/mediaUtils";
 import { Modal } from "./Modal";
@@ -23,6 +24,7 @@ export const PhotoGallery = () => {
     const { config, getAnimationPacing } = useBirthdayStore();
     const { t, isHindi, isBengali, isFrench } = useTranslation();
     const { relationship } = config;
+    const copy = usePersonalCopy();
     const animationPacing = getAnimationPacing();
     const reducedMotion = isReducedMotion || isMobile;
     const transitionDuration = reducedMotion ? 0.9 : animationPacing === 'fast' ? 0.8 : animationPacing === 'slow' ? 1.5 : 1.2;
@@ -38,7 +40,7 @@ export const PhotoGallery = () => {
     const photos = useMemo(() => {
         if (validPhotos.length === 0) return [];
 
-        const captions = isFrench ? (relationship === 'partner' ? [
+        const captions = copy ? copy.photoCaptions : isFrench ? (relationship === 'partner' ? [
             "Chaque moment à tes côtés est un cadeau précieux 💖",
             "Bâtir notre merveilleux avenir ensemble ✨",
             "Le lieu préféré de mon cœur 🌹"
@@ -93,7 +95,7 @@ export const PhotoGallery = () => {
             key: `photo-${i}`,
             caption: config.photoCaptions?.[i] || captions[i % captions.length] || (isFrench ? "Doux souvenir" : isBengali ? "সুন্দর স্মৃতি" : isHindi ? "खूबसूरत याद" : "Beautiful memory"),
         }));
-    }, [validPhotos, relationship, config.photoCaptions, isHindi, isBengali, isFrench]);
+    }, [validPhotos, relationship, copy, config.photoCaptions, isHindi, isBengali, isFrench]);
 
     const x = useMotionValue(0);
     const y = useMotionValue(0);
@@ -220,7 +222,7 @@ export const PhotoGallery = () => {
                         {t('memories.title')}
                     </h2>
                     <p className="text-base sm:text-xl text-foreground/80 font-light max-w-xl mx-auto leading-relaxed mb-6">
-                        {isFrench
+                        {copy ? copy.noPhotosText : isFrench
                             ? "Nous n'avons pas encore de photos ensemble ici, mais nous allons assurément créer d'innombrables souvenirs inoubliables !"
                             : isBengali
                             ? "আমাদের একসাথে কোনো ছবি এখনো যোগ করা হয়নি, তবে সামনে আমরা অনেক সুন্দর স্মৃতি তৈরি করব!"
@@ -230,12 +232,15 @@ export const PhotoGallery = () => {
                     </p>
                     <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/5 border border-white/10 text-xs sm:text-sm text-white/60">
                         <Sparkles size={14} className="text-primary" />
-                        <span>{isFrench ? "De nouvelles aventures à venir ✨" : isBengali ? "সামনে আসছে দারুণ সব স্মৃতি ✨" : isHindi ? "ढेर सारी नई यादें आने वाली हैं ✨" : "Future adventures await ✨"}</span>
+                        <span>{copy ? copy.noPhotosBadge : isFrench ? "De nouvelles aventures à venir ✨" : isBengali ? "সামনে আসছে দারুণ সব স্মৃতি ✨" : isHindi ? "ढेर सारी नई यादें आने वाली हैं ✨" : "Future adventures await ✨"}</span>
                     </div>
                 </motion.div>
             </section>
         );
     }
+
+    // Size the frame to the photo, so tall photos are not cropped
+    const activeRatio = photoRatios[photos[activeIndex].key] ?? 16 / 9;
 
     return (<>
       <section
@@ -252,7 +257,7 @@ export const PhotoGallery = () => {
 
         <motion.div onMouseEnter={handleMouseEnter} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} style={{ rotateX, rotateY, perspective: 1000 }} className={`relative group ${isMobile ? '' : 'cursor-none'}`}>
           <AnimatePresence mode="wait">
-            <motion.div key={activeIndex} initial={isMobile ? { opacity: 1, scale: 1, rotateY: 0 } : { opacity: 0, scale: 0.94, rotateY: -12 }} animate={{ opacity: 1, scale: 1, rotateY: 0 }} exit={isMobile ? undefined : { opacity: 0, scale: 1.06, rotateY: 12 }} transition={{ duration: transitionDuration, ease: [0.22, 1, 0.36, 1] }} style={{ aspectRatio: photoRatios[photos[activeIndex].key] ?? 16 / 9 }} className="relative rounded-[3rem] overflow-hidden shadow-[0_60px_120px_-20px_rgba(0,0,0,0.8)] border border-white/10 max-h-[75vh] max-w-4xl mx-auto flex items-center justify-center bg-black/40">
+            <motion.div key={activeIndex} initial={isMobile ? { opacity: 1, scale: 1, rotateY: 0 } : { opacity: 0, scale: 0.94, rotateY: -12 }} animate={{ opacity: 1, scale: 1, rotateY: 0 }} exit={isMobile ? undefined : { opacity: 0, scale: 1.06, rotateY: 12 }} transition={{ duration: transitionDuration, ease: [0.22, 1, 0.36, 1] }} style={{ aspectRatio: activeRatio, width: `min(100%, calc(75vh * ${activeRatio}))` }} className="relative rounded-[3rem] overflow-hidden shadow-[0_60px_120px_-20px_rgba(0,0,0,0.8)] border border-white/10 max-h-[75vh] max-w-4xl mx-auto flex items-center justify-center bg-black/40">
               {failedImages[photos[activeIndex].key] ? (
                 <div className="w-full h-full min-h-[350px] flex flex-col items-center justify-center p-8 bg-white/5 backdrop-blur-sm sm:backdrop-blur-md text-center">
                   <div className="w-20 h-20 rounded-full bg-white/10 flex items-center justify-center text-4xl mb-4">📸</div>
@@ -283,8 +288,8 @@ export const PhotoGallery = () => {
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none"/>
               
-              <div className="absolute bottom-0 inset-x-0 p-5 sm:p-16 text-center">
-                <p className="font-display text-xl sm:text-4xl md:text-6xl lg:text-7xl font-black text-white italic tracking-tighter drop-shadow-2xl mb-2 sm:mb-4">
+              <div className="absolute bottom-0 inset-x-0 p-5 sm:p-8 text-center">
+                <p className="font-display text-xl sm:text-3xl font-black text-white italic tracking-tighter drop-shadow-2xl mb-2 sm:mb-4">
                   {photos[activeIndex].caption}
                 </p>
                 <span className="text-white/50 text-xs sm:text-sm tracking-[0.3em] uppercase font-bold">

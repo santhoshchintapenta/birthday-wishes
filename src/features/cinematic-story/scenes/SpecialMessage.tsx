@@ -2,11 +2,13 @@ import { motion } from 'framer-motion';
 import { useBirthdayStore } from '@/features/core/store/useBirthdayStore';
 import { useStoryVariants } from '../animations/dynamicVariants';
 import { useTranslation } from '@/i18n';
+import { usePersonalCopy } from '@/hooks/use-personal-copy';
 
 export const SpecialMessage = () => {
     const { customMessage, name, relationship, gender } = useBirthdayStore(state => state.config);
     const { isHindi, isBengali, isFrench } = useTranslation();
     const variants = useStoryVariants();
+    const copy = usePersonalCopy();
     const defaultWords = isFrench
         ? ['Nous', 'vous', 'souhaitons', 'la', 'plus', 'merveilleuse', 'des', 'journées', '!']
         : isBengali
@@ -14,7 +16,7 @@ export const SpecialMessage = () => {
             : isHindi
                 ? ['आपके', 'लिए', 'यह', 'दिन', 'दुनिया', 'का', 'सबसे', 'खूबसूरत', 'दिन', 'हो!']
                 : ['Wishing', 'you', 'the', 'best', 'day', 'ever!'];
-    const words = customMessage ? customMessage.split(' ') : defaultWords;
+    const words = customMessage ? customMessage.split(' ') : copy ? copy.specialMessage.split(' ') : defaultWords;
     const isMale = gender === 'male';
     const isFemale = gender === 'female';
     const typographyClass = relationship === 'partner' ? 'font-serif tracking-widest text-white/90 italic' :
@@ -41,7 +43,7 @@ export const SpecialMessage = () => {
                 : `For My ${relationship === 'partner' ? (isMale ? 'Handsome King' : isFemale ? 'Beautiful Queen' : 'Everything') : relationship === 'friend' ? (isMale ? 'Legendary Brother' : isFemale ? 'Amazing Sister' : 'Bestie') : (name || 'You')},`;
     return (<motion.div className="flex flex-col items-center justify-center min-h-screen text-center px-6 relative z-10" variants={variants.container} initial="hidden" animate="visible">
       <motion.h2 className={`text-4xl md:text-6xl mb-12 ${typographyClass}`} style={{ textShadow: 'var(--glow-effect)' }} variants={variants.item}>
-        {salutation}
+        {copy ? copy.specialMessageTitle : salutation}
       </motion.h2>
 
       <div className="flex flex-wrap justify-center max-w-4xl gap-x-4 gap-y-3">

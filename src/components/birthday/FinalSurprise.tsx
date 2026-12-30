@@ -4,6 +4,7 @@ import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { Heart, Stars, Video, Sparkles, Camera } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTranslation } from "@/i18n";
+import { usePersonalCopy } from "@/hooks/use-personal-copy";
 import { getBigWishes } from "@/features/core/store/SuperPersonalizedLogic";
 import { getTemplateEmojiKit } from "@/config/emojiKits";
 
@@ -12,6 +13,7 @@ import { getGoogleDriveThumbnailUrl, isRealImageUrl, normalizeImageUrl, isValidV
 export const FinalSurprise = () => {
     const { config } = useBirthdayStore();
     const { isHindi, isBengali, isFrench, language } = useTranslation();
+    const copy = usePersonalCopy();
     const isMobile = useIsMobile();
     const memories = useMemo(() => {
         const allMemories = config.specialMemories || [];
@@ -147,7 +149,15 @@ export const FinalSurprise = () => {
           <motion.div animate={isMobile ? { scale: [1, 1.05, 1], rotate: [0, 0, 0] } : { scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] }} transition={{ duration: isMobile ? 6 : 4, repeat: Infinity, ease: "easeInOut" }} className="inline-block">
             <Heart size={80} fill={primaryColor} className="text-primary drop-shadow-[0_0_30px_var(--color-primary)]"/>
           </motion.div>
-          <div className="space-y-6">
+          {copy ? (<div className="space-y-6">
+            <p className="font-display text-2xl md:text-4xl font-bold leading-snug text-white/90 max-w-3xl mx-auto">
+              {copy.endingMessage}
+            </p>
+            <h2 className="font-display text-4xl md:text-7xl font-black tracking-tight leading-tight" style={{ color: primaryColor }}>
+              {copy.endingWish}
+            </h2>
+            <p className="font-script text-3xl md:text-5xl text-amber-100">{copy.signature}</p>
+          </div>) : (<div className="space-y-6">
             <h2 className="font-display text-4xl md:text-7xl font-black tracking-tight leading-tight">
               {isFrench ? "J'espère que cette journée a été " : isBengali ? "আশা করি এটি আপনার দিনটিকে " : isHindi ? "उम्मीद है यह आपके दिन को " : "I Hope This Made Your "} <br />
               <span style={{ color: primaryColor }} className="animate-pulse">{isFrench ? "aussi spéciale et merveilleuse que vous l'êtes" : isBengali ? "আপনার মতোই সুন্দর ও বিশেষ করে তুলবে" : isHindi ? "उतना ही खास बनाएगा जितने आप हैं" : "Day As Special As You Are"}</span>
@@ -156,7 +166,7 @@ export const FinalSurprise = () => {
               {isFrench ? "Chaque pixel, chaque animation et chaque mot a été conçu avec tout notre amour." : isBengali ? "প্রতিটি পিক্সেল, প্রতিটি অ্যানিমেশন এবং প্রতিটি শব্দ শুধু নিখাদ ভালোবাসা দিয়ে তৈরি।" : isHindi ? "हर एक पिक्सेल, हर एनिमेशन और हर शब्द सिर्फ और सिर्फ प्यार से सजाया गया है।" : "Every pixel, every animation, and every word was crafted with love."} <br />
               {isFrench ? `Encore une fois, très Joyeux Anniversaire${nameSuffix}. ✨` : isBengali ? `আরও একবার জন্মদিনের অফুরন্ত শুভেচ্ছা${nameSuffix}। ✨` : isHindi ? `एक बार फिर जन्मदिन की ढेर सारी शुभकामनाएं${nameSuffix}। ✨` : `Happy Birthday once again${nameSuffix}. ✨`}
             </p>
-          </div>
+          </div>)}
           <div className="flex flex-wrap justify-center items-center gap-3 text-xl">
             {(emojiKit.celebration || []).slice(0, 6).map((em, idx) => (
               <span

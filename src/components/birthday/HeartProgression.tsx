@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useMemo, useId } from "react";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useTranslation } from "@/i18n";
+import { usePersonalCopy } from "@/hooks/use-personal-copy";
 interface HeartProgressionProps {
     stage: 1 | 2 | 3 | 4;
     onRevealComplete?: () => void;
@@ -28,17 +29,17 @@ const HeartSVG = ({ stage, glowing }: {
         "M50,20 C25,45 40,75 100,120",
     ];
     const visiblePaths = segments.slice(0, stage);
-    return (<svg viewBox="0 0 200 140" className="w-full h-full" style={{ filter: glowing ? "drop-shadow(0 0 30px hsl(330, 85%, 60%)) drop-shadow(0 0 60px hsl(330, 85%, 50%))" : "drop-shadow(0 0 10px hsl(330, 85%, 60%, 0.3))" }}>
+    return (<svg viewBox="0 0 200 140" className="w-full h-full" style={{ filter: glowing ? "drop-shadow(0 0 22px hsl(255, 90%, 75%))" : "drop-shadow(0 0 10px hsl(255, 90%, 78%, 0.3))" }}>
       <defs>
         <linearGradient id={heartGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="hsl(330, 85%, 65%)"/>
-          <stop offset="50%" stopColor="hsl(350, 80%, 60%)"/>
-          <stop offset="100%" stopColor="hsl(330, 85%, 55%)"/>
+          <stop offset="0%" stopColor="hsl(212, 100%, 76%)"/>
+          <stop offset="50%" stopColor="hsl(258, 90%, 78%)"/>
+          <stop offset="100%" stopColor="hsl(333, 85%, 78%)"/>
         </linearGradient>
       </defs>
       {stage === 4 && (<path d={FullHeartPath} fill={`url(#${heartGradId})`} className="animate-heart-fill"/>)}
       {visiblePaths.map((d, i) => (<path key={i} d={d} fill="none" stroke={`url(#${heartGradId})`} strokeWidth={stage === 4 ? "4" : "3"} strokeLinecap="round" className="transition-all duration-1000" style={{ strokeDasharray: 200, strokeDashoffset: 0, animation: `heart-draw 1.5s ease-out ${i * 0.3}s both` }}/>))}
-      {glowing && <circle cx="100" cy="65" r="50" fill="hsl(330,85%,60%)" opacity="0.15" className="animate-pulse"/>}
+      {glowing && <circle cx="100" cy="65" r="50" fill="hsl(258,90%,78%)" opacity="0.15" className="animate-pulse"/>}
     </svg>);
 };
 const evalMergeEase = (t: number): number => {
@@ -69,7 +70,8 @@ const FourCornerMerge = ({ onDone }: {
     const rafRef = useRef<number>(0);
     const { name } = useBirthdayStore(state => state.config);
     const { isHindi, isBengali, isFrench } = useTranslation();
-    const loveMessage = isFrench
+    const copy = usePersonalCopy();
+    const loveMessage = copy ? copy.heartMessage : isFrench
         ? `On t'aime tellement ${name || 'trésor'}`
         : isBengali
             ? `আপনাকে অনেক ভালোবাসি ${name || 'প্রিয়'}`
@@ -308,7 +310,7 @@ const FourCornerMerge = ({ onDone }: {
 
       
       {showText && (<div className="z-40 mt-2 animate-love-text-reveal text-center px-4 max-w-full">
-          <span className="font-display text-xl sm:text-2xl md:text-5xl font-black bg-gradient-to-r from-[hsl(330,85%,65%)] via-[hsl(350,90%,70%)] to-[hsl(330,85%,60%)] bg-clip-text text-transparent animate-glow-pulse break-words leading-normal">
+          <span className="font-display text-xl sm:text-2xl md:text-5xl font-black text-gradient-romantic animate-glow-pulse break-words leading-normal">
             {loveMessage}
           </span>
         </div>)}

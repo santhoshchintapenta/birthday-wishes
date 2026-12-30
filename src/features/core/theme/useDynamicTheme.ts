@@ -44,6 +44,17 @@ export const useDynamicTheme = () => {
             animationPacing = '0.8s';
             particleSpeed = '1.8';
             cardRadius = '1.5rem';
+        } else if (relationship === 'cousin') {
+            // Pastel party: a soft blue-to-purple evening sky with rounded, youthful type
+            bgGradient = `radial-gradient(ellipse at 50% 10%, hsl(${h}, 42%, 42%) 0%, hsl(${h}, 42%, 30%) 40%, hsl(${(h + 340) % 360}, 45%, 24%) 75%, hsl(${(h + 330) % 360}, 48%, 18%) 100%)`;
+            glowEffect = `0 0 32px hsla(${h}, 90%, 75%, 0.4)`;
+            glassOpacity = '0.15';
+            fontDisplay = '"Outfit", "Quicksand", "Noto Sans Devanagari", "Hind Siliguri", sans-serif';
+            fontBody = '"Quicksand", sans-serif';
+            fontQuote = '"Caveat", "Dancing Script", cursive';
+            animationPacing = '1s';
+            particleSpeed = '1.2';
+            cardRadius = '2rem';
         } else {
             bgGradient = `radial-gradient(ellipse at 50% 15%, hsl(${h}, 75%, 24%) 0%, hsl(${h}, 60%, 15%) 45%, hsl(35, 60%, 12%) 80%, hsl(25, 50%, 9%) 100%)`;
             glowEffect = `0 0 40px hsla(${h}, 60%, 50%, 0.5)`;

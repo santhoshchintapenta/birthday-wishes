@@ -4,25 +4,25 @@
 
 @layer base {
   :root {
-    --background: 335 45% 12%;
+    --background: 245 42% 18%;
     --foreground: 45 100% 96%;
-    --card: 335 30% 16%;
+    --card: 245 34% 23%;
     --card-foreground: 45 100% 96%;
-    --popover: 335 30% 16%;
+    --popover: 245 34% 23%;
     --popover-foreground: 45 100% 96%;
-    --primary: 335 85% 60%;
+    --primary: 253 100% 82%;
     --primary-foreground: 0 0% 0%;
-    --secondary: 270 60% 55%;
+    --secondary: 212 85% 62%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 335 25% 22%;
-    --muted-foreground: 335 15% 75%;
+    --muted: 245 28% 28%;
+    --muted-foreground: 245 30% 82%;
     --accent: 45 100% 60%;
     --accent-foreground: 335 50% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 335 30% 28%;
-    --input: 335 30% 28%;
-    --ring: 335 85% 60%;
+    --border: 245 30% 36%;
+    --input: 245 30% 36%;
+    --ring: 253 100% 82%;
     --radius: 0.75rem;
     --birthday-pink: 330 85% 60%;
     --birthday-purple: 270 60% 55%;
@@ -208,7 +208,7 @@
 }
 
 .animate-glow-pulse {
-  text-shadow: 0 0 24px hsl(330 85% 60% / 0.6), 0 0 56px hsl(330 85% 60% / 0.35);
+  text-shadow: 0 0 24px hsl(255 90% 75% / 0.55), 0 0 56px hsl(212 90% 72% / 0.3);
   animation: glow-pulse 2s ease-in-out infinite;
 }
 
@@ -421,11 +421,11 @@
 }
 
 .text-glow-rose {
-  text-shadow: 0 0 20px rgba(255, 42, 109, 0.7), 0 0 45px rgba(255, 42, 109, 0.35);
+  text-shadow: 0 0 24px rgba(185, 165, 255, 0.35);
 }
 
 .text-gradient-romantic {
-  background: linear-gradient(135deg, #ffe4ec 0%, #ff6584 50%, #ff8da1 100%);
+  background: linear-gradient(120deg, #a9d0ff 0%, #cdbcff 35%, #ffc4e1 68%, #ffe3a3 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

@@ -63,7 +63,7 @@ describe("birthday settings from the environment", () => {
             privacy: { defaultLevel: "private" },
         });
         const plain = await load({ VITE_FAMILY_MEMBER_TYPE: "uncle", VITE_BIRTHDAY_NAME: "", VITE_BIRTHDAY_DATE: "", VITE_FAMILY_SIDE: "left", VITE_FAMILY_PRIVACY: "", VITE_FAMILY_CLOSENESS: "0", VITE_FAMILY_YEARS_KNOWN: "", VITE_FAMILY_RELATIONSHIP_LABEL: "" });
-        expect(plain.config.familyProfile).toMatchObject({ basicInfo: { fullName: "Family Member" }, relationship: { closenessLevel: 7 }, privacy: { defaultLevel: "family" } });
+        expect(plain.config.familyProfile).toMatchObject({ basicInfo: { fullName: "Vedu" }, relationship: { closenessLevel: 7 }, privacy: { defaultLevel: "family" } });
         expect(plain.config.familyProfile!.relationship.familySide).toBeUndefined();
     });
 

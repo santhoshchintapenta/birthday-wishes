@@ -5,10 +5,10 @@ import { createStore, useStore } from "zustand";
 import { useSoundManager } from "./SoundManager";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useTranslation } from "@/i18n";
+import { usePersonalCopy } from "@/hooks/use-personal-copy";
 import { getTemplateEmojiKit } from "@/config/emojiKits";
 import { getGoogleDriveThumbnailUrl, normalizeImageUrl } from "@/utils/mediaUtils";
 import { splitGraphemes } from "@/utils/textUtils";
-import { DEFAULT_SITE_URL } from "@/utils/urlUtils";
 import {
     ChevronLeft,
     Phone,
@@ -269,7 +269,7 @@ const KeypadKeys = memo(({ typing, isHeartfelt, isSending, onKeyPress }: KeypadK
                     {currentTypedWord || "Birthday"}
                 </span>
                 <span className="truncate px-2 text-white/80">
-                    {isHeartfelt ? "💝 🌟" : "🎂 ✨"}
+                    {isHeartfelt ? "🎁 🌟" : "🎂 ✨"}
                 </span>
             </div>
 
@@ -443,6 +443,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
     const { config } = useBirthdayStore();
     const { t, isHindi, isBengali, isFrench } = useTranslation();
     const { name, relationship, favoriteColor, gender } = config;
+    const copy = usePersonalCopy();
 
     const isMale = gender === "male";
     const primaryColor = favoriteColor || "#FF2A6D";
@@ -452,10 +453,11 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
         if (typeof window !== "undefined" && window.location.hostname && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
             return window.location.host;
         }
-        return new URL(DEFAULT_SITE_URL).host;
+        return window.location.host;
     }, []);
 
     const heartfeltText = useMemo(() => {
+        if (copy) return copy.chatMessage;
         if (isFrench) {
             if (relationship === "partner")
                 return `Un simple message ne suffira jamais pour toi... Ouvre ta surprise : ${shareHost} 🎁✨`;
@@ -518,7 +520,7 @@ export const FakeChatScene = ({ onComplete }: FakeChatSceneProps) => {
         if (relationship === "mentor" || relationship === "colleague")
             return `A regular ping? We built something better! Open your surprise: ${shareHost} 🎯✨`;
         return `A simple text could never capture how much you mean to us... Open your surprise: ${shareHost} 💝🌟`;
-    }, [relationship, isHindi, isBengali, isFrench, shareHost]);
+    }, [copy, relationship, isHindi, isBengali, isFrench, shareHost]);
 
     const triggerHeartBurst = useCallback((clientX?: number, clientY?: number) => {
         playPop();

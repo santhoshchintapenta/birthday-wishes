@@ -378,7 +378,6 @@ describe("Adversarial Stress Test: SuperPersonalizedLogic.ts", () => {
         "grandmother",
         "uncle",
         "aunt",
-        "cousin",
         "son",
         "daughter",
         "guardian",

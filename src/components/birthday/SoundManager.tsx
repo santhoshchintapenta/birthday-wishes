@@ -1,13 +1,14 @@
 import { useCallback, useMemo, useRef } from "react";
 import { AUDIO_ASSETS } from "@/config/birthday";
 import { clampVolume, isAudioMuted } from "@/utils/audioUtils";
+// Local files, because most of the remote ones the project used no longer load
 const AUDIO_URLS = {
-    bgMusic: AUDIO_ASSETS.bgmUrl || "https://cdn.pixabay.com/audio/2024/09/03/audio_73147814c8.mp3",
-    typeClick: "https://www.soundjay.com/communication/sounds/typing-on-computer-keyboard-01.mp3",
-    whoosh: "https://cdn.pixabay.com/audio/2022/03/24/audio_1c5e3e06.mp3",
-    reveal: "https://cdn.pixabay.com/audio/2021/08/04/audio_bb630cc098.mp3",
-    pop: "https://cdn.pixabay.com/audio/2022/03/15/audio_c8c836a148.mp3",
-    boom: "https://cdn.pixabay.com/audio/2022/03/10/audio_783d4a0231.mp3",
+    bgMusic: AUDIO_ASSETS.bgmUrl || "/audio/birthday-music.mp3",
+    typeClick: "/audio/type.mp3",
+    whoosh: "/audio/whoosh.mp3",
+    reveal: "/audio/reveal.mp3",
+    pop: "/audio/pop.mp3",
+    boom: "/audio/boom.mp3",
 };
 type SoundEffectType = "typeClick" | "whoosh" | "reveal" | "pop" | "boom";
 

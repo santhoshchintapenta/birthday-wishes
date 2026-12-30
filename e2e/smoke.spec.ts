@@ -14,12 +14,12 @@ test("splash leads to the main page, where the cake and share dialogs work", asy
 
   await page.goto(CELEBRATION_URL);
 
-  const begin = page.getByRole("button", { name: /tap anywhere to begin/i });
+  const begin = page.getByRole("button", { name: /tap to start the party/i });
   await begin.click();
   await expect(begin).toBeHidden();
   await page.getByRole("button", { name: /^skip/i }).first().click();
 
-  const cakeHeading = page.getByRole("heading", { name: /choose your birthday cake/i });
+  const cakeHeading = page.getByRole("heading", { name: /pick your cake/i });
   await expect(cakeHeading).toBeAttached();
 
   await page.getByRole("button", { name: /chocolate dream/i }).click();
@@ -29,7 +29,7 @@ test("splash leads to the main page, where the cake and share dialogs work", asy
   await cakeDialog.getByRole("button", { name: "Close cake experience" }).click();
   await expect(cakeDialog).toBeHidden();
 
-  await page.getByRole("button", { name: /share surprise or create yours/i }).click();
+  await page.getByRole("button", { name: /share the fun/i }).click();
   const shareDialog = page.getByRole("dialog", { name: /share/i });
   await expect(shareDialog).toBeVisible();
   await expect(shareDialog.getByLabel("Celebration Share URL")).toHaveValue(/name=Priya/);

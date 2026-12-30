@@ -1,4 +1,5 @@
-import { RelationshipType } from '@/features/core/store/useBirthdayStore';
+import type { RelationshipType } from '@/features/core/store/useBirthdayStore';
+import { PERSONAL, PERSONAL_WISHES } from './personal';
 
 export type EmotionalTone = 'romantic' | 'playful' | 'sincere' | 'poetic' | 'silly';
 
@@ -141,14 +142,7 @@ export const WISH_TEMPLATES: WishTemplate[] = [
   { id: 'au8', tone: 'silly', relationship: 'aunt', text: 'Happy birthday, {name}! Keep shining and stay wildly inappropriate.', icon: '🥂' },
 
   // COUSIN
-  { id: 'co1', tone: 'playful', relationship: 'cousin', text: 'Happy birthday, {name}! We are cousins by blood, but friends by choice.', icon: '🤜🤛' },
-  { id: 'co2', tone: 'silly', relationship: 'cousin', text: 'To {name}, the only person who truly understands how weird our family is. Happy birthday!', icon: '👽' },
-  { id: 'co3', tone: 'sincere', relationship: 'cousin', text: 'Happy birthday to my amazing cousin, {name}. So grateful for all our childhood memories.', icon: '📷' },
-  { id: 'co4', tone: 'poetic', relationship: 'cousin', text: 'Branches on the same tree, growing in different directions but sharing the same roots. Happy birthday, {name}.', icon: '🌳' },
-  { id: 'co5', tone: 'playful', relationship: 'cousin', text: 'Happy birthday, {name}! Let us cause some trouble today, just for old times sake.', icon: '🧨' },
-  { id: 'co6', tone: 'sincere', relationship: 'cousin', text: 'Cousin {name}, wishing you a birthday filled with everything you love most.', icon: '🎁' },
-  { id: 'co7', tone: 'silly', relationship: 'cousin', text: 'Happy birthday, {name}! Thanks for making family reunions tolerable.', icon: '🍻' },
-  { id: 'co8', tone: 'sincere', relationship: 'cousin', text: 'To {name}, a cousin who is truly a lifelong friend. Have the happiest of birthdays.', icon: '✨' },
+  ...PERSONAL_WISHES.map((wish, i): WishTemplate => ({ ...wish, id: `co${i + 1}`, relationship: 'cousin' })),
 
   // SON
   { id: 'so1', tone: 'sincere', relationship: 'son', text: 'Happy birthday, {name}. Watching you grow into the man you are today is my greatest joy.', icon: '🌟' },
@@ -236,7 +230,7 @@ function removeNamePlaceholder(text: string): string {
     .trim();
 }
 
-export function getWishDeck(relationship: RelationshipType, name: string): WishTemplate[] {
+export function getWishDeck(relationship: RelationshipType, name: string, senderName?: string): WishTemplate[] {
   let filtered = WISH_TEMPLATES.filter((template) => template.relationship === relationship);
 
   if (filtered.length === 0) {
@@ -246,9 +240,10 @@ export function getWishDeck(relationship: RelationshipType, name: string): WishT
   const hasName = Boolean(name && name.trim());
   const interpolated = filtered.map(template => ({
     ...template,
-    text: hasName
+    text: (hasName
       ? template.text.replace(/{name}/g, name)
-      : removeNamePlaceholder(template.text),
+      : removeNamePlaceholder(template.text)
+    ).replace(/{sender}/g, senderName?.trim() || PERSONAL.senderName),
   }));
 
   return shuffleArray(interpolated);

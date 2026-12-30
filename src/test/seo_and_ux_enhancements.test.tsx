@@ -40,7 +40,7 @@ describe("SEO, UX, and PWA Enhancements Test Suite", () => {
       act(() => {
         render(<SEOTestComponent />);
       });
-      expect(document.title).toBe("Happy Birthday Alice! | Birthday Bloom");
+      expect(document.title).toBe("Happy Birthday Alice! 🎂");
     });
 
     it("updates document title with Bengali greeting when language is bn", () => {
@@ -57,7 +57,7 @@ describe("SEO, UX, and PWA Enhancements Test Suite", () => {
       act(() => {
         render(<SEOTestComponent />);
       });
-      expect(document.title).toBe("শুভ জন্মদিন অনিন্দিতা! | Birthday Bloom");
+      expect(document.title).toBe("শুভ জন্মদিন অনিন্দিতা! 🎂");
     });
 
     it("updates document title with Hindi greeting when language is hi", () => {
@@ -74,7 +74,7 @@ describe("SEO, UX, and PWA Enhancements Test Suite", () => {
       act(() => {
         render(<SEOTestComponent />);
       });
-      expect(document.title).toBe("जन्मदिन मुबारक राहुल! | Birthday Bloom");
+      expect(document.title).toBe("जन्मदिन मुबारक राहुल! 🎂");
     });
 
     it("updates document title with French greeting when language is fr", () => {
@@ -91,7 +91,7 @@ describe("SEO, UX, and PWA Enhancements Test Suite", () => {
       act(() => {
         render(<SEOTestComponent />);
       });
-      expect(document.title).toBe("Joyeux Anniversaire Camille! | Birthday Bloom");
+      expect(document.title).toBe("Joyeux Anniversaire Camille! 🎂");
     });
 
     it("falls back to default title when name is empty or whitespace", () => {
@@ -108,7 +108,7 @@ describe("SEO, UX, and PWA Enhancements Test Suite", () => {
       act(() => {
         render(<SEOTestComponent />);
       });
-      expect(document.title).toBe("Birthday Bloom | Magical Cinematic Birthday Celebration Website");
+      expect(document.title).toBe("Happy Birthday bro! 🎂");
     });
   });
 
@@ -116,66 +116,23 @@ describe("SEO, UX, and PWA Enhancements Test Suite", () => {
     const indexPath = path.resolve(process.cwd(), "index.html");
     const htmlContent = fs.readFileSync(indexPath, "utf-8");
 
-    it("contains canonical link tag", () => {
-      expect(htmlContent).toContain('<link rel="canonical" href="https://birthday-bloom.naborajs.me/" />');
-    });
-
-    it("contains OpenGraph locale and alternate language tags", () => {
+    it("names Vedu and Santhosh in the title and link previews", () => {
+      expect(htmlContent).toContain("<title>Happy Birthday Vedu! 🎂</title>");
+      expect(htmlContent).toContain('<meta property="og:title" content="Hey Vedu! I\'ve got a little surprise for you 🎁" />');
+      expect(htmlContent).toContain('<meta name="twitter:image:alt" content="Happy Birthday Vedu! From your cousin, Santhosh" />');
       expect(htmlContent).toContain('<meta property="og:locale" content="en_US" />');
-      expect(htmlContent).toContain('<meta property="og:locale:alternate" content="hi_IN" />');
-      expect(htmlContent).toContain('<meta property="og:locale:alternate" content="bn_BD" />');
-      expect(htmlContent).toContain('<meta property="og:locale:alternate" content="fr_FR" />');
     });
 
-    it("contains Twitter creator and image alt tags", () => {
-      expect(htmlContent).toContain('<meta name="twitter:creator" content="@NSGAMMING699" />');
-      expect(htmlContent).toContain('<meta name="twitter:image:alt" content="Birthday Bloom Celebration Preview" />');
+    it("does not point to the original project's site and asks not to be listed", () => {
+      expect(htmlContent).not.toMatch(/naboraj|Birthday Bloom|NSGAMMING/i);
+      expect(htmlContent).toContain('<meta name="robots" content="noindex, nofollow" />');
     });
 
-    it("contains comprehensive and valid JSON-LD structured data with WebSite, WebApplication, FAQPage, HowTo, and BreadcrumbList schemas", () => {
+    it("contains valid JSON-LD and a noscript message", () => {
       const jsonLdMatch = htmlContent.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-      expect(jsonLdMatch).not.toBeNull();
-      const rawJson = jsonLdMatch![1].trim();
-      const parsed = JSON.parse(rawJson);
-
-      expect(parsed["@context"]).toBe("https://schema.org");
-      expect(Array.isArray(parsed["@graph"])).toBe(true);
-
-      const webSite = parsed["@graph"].find((item: { "@type": string }) => item["@type"] === "WebSite");
-      expect(webSite).toBeDefined();
-      expect(webSite.url).toBe("https://birthday-bloom.naborajs.me/");
-      expect(webSite.inLanguage).toContain("en");
-      expect(webSite.inLanguage).toContain("bn");
-      expect(webSite.inLanguage).toContain("hi");
-      expect(webSite.inLanguage).toContain("fr");
-
-      const webApp = parsed["@graph"].find((item: { "@type": string }) => item["@type"] === "WebApplication");
-      expect(webApp).toBeDefined();
-      expect(webApp.name).toBe("Birthday Bloom");
-      expect(webApp.genre).toBe("Celebration & Entertainment");
-      expect(webApp.browserRequirements).toBeDefined();
-      expect(webApp.featureList.length).toBeGreaterThan(0);
-      expect(webApp.inLanguage).toContain("en");
-      expect(webApp.offers).toBeDefined();
-      expect(webApp.author).toBeDefined();
-
-      const faqPage = parsed["@graph"].find((item: { "@type": string }) => item["@type"] === "FAQPage");
-      expect(faqPage).toBeDefined();
-      expect(Array.isArray(faqPage.mainEntity)).toBe(true);
-      expect(faqPage.mainEntity.length).toBeGreaterThanOrEqual(5);
-
-      const howTo = parsed["@graph"].find((item: { "@type": string }) => item["@type"] === "HowTo");
-      expect(howTo).toBeDefined();
-      expect(Array.isArray(howTo.step)).toBe(true);
-
-      const breadcrumbs = parsed["@graph"].find((item: { "@type": string }) => item["@type"] === "BreadcrumbList");
-      expect(breadcrumbs).toBeDefined();
-    });
-
-    it("contains semantic crawlable noscript fallback", () => {
-      expect(htmlContent).toContain("<noscript>");
-      expect(htmlContent).toContain("<h1>Birthday Bloom");
-      expect(htmlContent).toContain("3D Interactive Cake Cutting");
+      const parsed = JSON.parse(jsonLdMatch![1]);
+      expect(parsed["@graph"][0]["@type"]).toBe("WebSite");
+      expect(htmlContent).toContain("<h1>Happy Birthday, Vedu! 🎂</h1>");
     });
   });
 
@@ -185,11 +142,10 @@ describe("SEO, UX, and PWA Enhancements Test Suite", () => {
     const parsedManifest = JSON.parse(manifestContent);
 
     it("harmonizes theme_color, background_color, categories, and shortcuts", () => {
-      expect(parsedManifest.theme_color).toBe("#1a0515");
-      expect(parsedManifest.background_color).toBe("#1a0515");
+      expect(parsedManifest.theme_color).toBe("#1d1a40");
+      expect(parsedManifest.background_color).toBe("#1d1a40");
       expect(parsedManifest.categories).toContain("entertainment");
-      expect(Array.isArray(parsedManifest.shortcuts)).toBe(true);
-      expect(parsedManifest.shortcuts.length).toBeGreaterThanOrEqual(3);
+      expect(parsedManifest.name).toContain("Vedu");
     });
   });
 
@@ -197,12 +153,9 @@ describe("SEO, UX, and PWA Enhancements Test Suite", () => {
     const robotsPath = path.resolve(process.cwd(), "public/robots.txt");
     const robotsContent = fs.readFileSync(robotsPath, "utf-8");
 
-    it("robots.txt configures search engines, AI crawlers, and sitemap pointer", () => {
-      expect(robotsContent).toContain("User-agent: Googlebot");
-      expect(robotsContent).toContain("User-agent: GPTBot");
-      expect(robotsContent).toContain("User-agent: ClaudeBot");
-      expect(robotsContent).toContain("User-agent: PerplexityBot");
-      expect(robotsContent).toContain("Sitemap: https://birthday-bloom.naborajs.me/sitemap.xml");
+    it("robots.txt lets link previews read the page", () => {
+      expect(robotsContent).toContain("User-agent: *");
+      expect(robotsContent).not.toContain("naborajs.me");
     });
 
     const sitemapPath = path.resolve(process.cwd(), "public/sitemap.xml");

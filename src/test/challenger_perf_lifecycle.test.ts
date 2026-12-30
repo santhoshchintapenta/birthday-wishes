@@ -734,10 +734,10 @@ describe("Adversarial Stress Test: Performance, Physics & Lifecycle Safety", () 
       const manifestPath = path.join(distDir, "site.webmanifest");
       expect(fs.existsSync(manifestPath)).toBe(true);
       const manifestContent = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
-      expect(manifestContent.name).toBe("Birthday Bloom");
-      expect(manifestContent.short_name).toBe("Birthday Bloom");
-      expect(manifestContent.theme_color).toBe("#1a0515");
-      expect(manifestContent.background_color).toBe("#1a0515");
+      expect(manifestContent.name).toBe("Happy Birthday Vedu! 🎂");
+      expect(manifestContent.short_name).toBe("Vedu's Birthday");
+      expect(manifestContent.theme_color).toBe("#1d1a40");
+      expect(manifestContent.background_color).toBe("#1d1a40");
       expect(Array.isArray(manifestContent.icons)).toBe(true);
       expect(manifestContent.icons.length).toBeGreaterThan(0);
 
@@ -746,7 +746,6 @@ describe("Adversarial Stress Test: Performance, Physics & Lifecycle Safety", () 
       expect(fs.existsSync(robotsPath)).toBe(true);
       const robotsContent = fs.readFileSync(robotsPath, "utf-8");
       expect(robotsContent).toContain("User-agent:");
-      expect(robotsContent).toContain("Sitemap:");
 
       // 3. sitemap.xml
       const sitemapPath = path.join(distDir, "sitemap.xml");

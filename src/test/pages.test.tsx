@@ -64,7 +64,7 @@ describe("NotFound", () => {
 });
 
 describe("main", () => {
-    it("starts the app and reports usage once", async () => {
+    it("starts the app without sending usage stats", async () => {
         const report = vi.fn();
         vi.doMock("@/App", () => ({ default: () => <p>app is running</p> }));
         vi.doMock("@/utils/telemetry", () => ({ reportUsageStats: report }));
@@ -73,7 +73,7 @@ describe("main", () => {
         document.body.append(root);
         await act(async () => { await import("@/main"); });
         expect(root).toHaveTextContent("app is running");
-        expect(report).toHaveBeenCalledTimes(1);
+        expect(report).not.toHaveBeenCalled();
         root.remove();
     });
 });

@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTranslation } from "@/i18n";
+import { usePersonalCopy } from "@/hooks/use-personal-copy";
 import { Film, Sparkles, Heart, Video } from "lucide-react";
 import { getVideoEmbedUrl, isValidVideoUrl } from "@/utils/mediaUtils";
 
@@ -32,6 +33,7 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, cros
     const { config } = useBirthdayStore();
     const { isHindi, isBengali, isFrench } = useTranslation();
     const isMobile = useIsMobile();
+    const copy = usePersonalCopy();
     const [failedVideos, setFailedVideos] = useState<Record<string, boolean>>({});
     const rawVideos = config.videos || [];
     const validVideos = rawVideos.filter(isValidVideoUrl);
@@ -76,7 +78,7 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, cros
                                 : "SPECIAL MEMORIES 🎬"}
                 </h2>
                 <p className="font-display italic text-lg sm:text-xl md:text-2xl text-foreground/70 max-w-2xl mx-auto">
-                    {relationship === "partner"
+                    {copy ? copy.videoSubtitle : relationship === "partner"
                         ? isFrench
                             ? "« Chaque seconde passée avec toi ressemble à la plus belle des scènes de film. »"
                             : isBengali
@@ -196,7 +198,7 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, cros
                     <h3
                         className="font-script text-3xl sm:text-5xl font-bold italic mb-6 text-gradient-romantic text-glow-rose leading-tight"
                     >
-                        {relationship === "partner"
+                        {copy ? copy.noVideosTitle : relationship === "partner"
                             ? isFrench
                                 ? "Créons ensemble nos plus beaux souvenirs ✨"
                                 : isBengali
@@ -222,7 +224,7 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, cros
                     </h3>
 
                     <p className="font-display font-light text-lg sm:text-2xl text-white/85 max-w-xl mx-auto leading-relaxed mb-8">
-                        {relationship === "partner"
+                        {copy ? copy.noVideosText : relationship === "partner"
                             ? isFrench
                                 ? "Nous n'avons pas encore enregistré toutes nos vidéos... mais mon cœur a hâte de vivre et capturer une infinité d'instants magiques avec toi ! 💖"
                                 : isBengali
@@ -250,7 +252,7 @@ export const VideoGallery = ({ poster = "/icon-512x512.png", captionTracks, cros
                     <div className="inline-flex items-center gap-3 px-6 sm:px-8 py-3 sm:py-3.5 rounded-full border border-white/20 bg-white/10 text-white/90 text-sm sm:text-base font-medium shadow-lg backdrop-blur-sm">
                         <Video size={18} className="text-primary animate-pulse" />
                         <span>
-                            {isFrench
+                            {copy ? copy.noVideosBadge : isFrench
                                 ? "Nos Mémoires en Cours d'Écriture 🎬"
                                 : isBengali
                                     ? "স্মৃতি তৈরির এক নতুন সূচনা 🎬"

@@ -139,6 +139,17 @@ export const HighlightedText: React.FC<HighlightedTextProps> = ({
                         );
                     }
 
+                    if (relationship === "cousin") {
+                        return (
+                            <span
+                                key={idx}
+                                className="font-modern text-[1.08em] font-black text-gradient-romantic inline-block px-1 mx-0.5 align-baseline select-none"
+                            >
+                                {displayedText}
+                            </span>
+                        );
+                    }
+
                     if (relationship === "friend") {
                         return (
                             <span

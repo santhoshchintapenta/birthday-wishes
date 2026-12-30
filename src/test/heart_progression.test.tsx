@@ -14,7 +14,7 @@ describe("HeartProgression", () => {
 
     it.each(LANGUAGES)("ends with a loving message in %s", (language) => {
         const onRevealComplete = vi.fn();
-        setConfig({ language, name: "Aria" });
+        setConfig({ language, name: "Aria", relationship: "family" });
         const { container, unmount } = render(<HeartProgression stage={4} onRevealComplete={onRevealComplete} />);
         expect(container.textContent).toBe("");
         advance(4_100);
@@ -25,7 +25,7 @@ describe("HeartProgression", () => {
         expect(onRevealComplete).toHaveBeenCalledTimes(1);
         unmount();
 
-        setConfig({ language, name: "" });
+        setConfig({ language, name: "", relationship: "family" });
         const unnamed = render(<HeartProgression stage={4} />);
         advance(7_000);
         expect(unnamed.container.textContent).toMatch(SCRIPT[language]);

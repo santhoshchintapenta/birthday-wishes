@@ -13,6 +13,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Phase, CakeOption, CAKE_OPTIONS, getCakeName } from "./CakeTypes";
 import { CutSparks, MagicDust, PastryCrumbs } from "./CakeVisuals";
 import { useTranslation } from "@/i18n";
+import { usePersonalCopy } from "@/hooks/use-personal-copy";
 import { SPECIAL_QUOTES } from "@/config/templates";
 import { HINDI_SPECIAL_QUOTES } from "@/config/hindiTemplates";
 import { BENGALI_SPECIAL_QUOTES } from "@/config/bengaliTemplates";
@@ -83,9 +84,14 @@ export const CakeCutting = () => {
     const { playBoom, playReveal, playPop, playWhoosh } = useSoundManager();
     const { name, age, relationship, gender, favoriteColor } = useBirthdayStore(state => state.config);
     const { t, isHindi, isBengali, isFrench } = useTranslation();
+    const copy = usePersonalCopy();
     const primaryColor = favoriteColor || '#FF6B6B';
 
     const quotes = useMemo(() => {
+        if (copy) {
+            const animations = ["typewriter-burst", "float", "stagger-up", "zoom-in", "pop-out"] as const;
+            return copy.cakeQuotes.map((text, i) => ({ text, animation: animations[i % animations.length] }));
+        }
         const isMale = gender === 'male';
         const isFemale = gender === 'female';
         const relKey = (relationship || 'partner').toLowerCase();
@@ -199,7 +205,7 @@ export const CakeCutting = () => {
             { text: "Happy Birthday!", animation: "typewriter-burst" as const },
             { text: `Stay blessed always ✨`, animation: "float" as const },
         ];
-    }, [name, relationship, gender, isHindi, isBengali, isFrench, t]);
+    }, [copy, name, relationship, gender, isHindi, isBengali, isFrench, t]);
 
     const handleSelectCake = useCallback((cake: CakeOption) => {
         if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(30);
@@ -443,7 +449,7 @@ export const CakeCutting = () => {
                                     {/* Blow Sequence Text */}
                                     {(phase === "blow-intro" || phase === "blowing") && (
                                         <motion.div initial={{ scale: 0.8, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} className="flex flex-col items-center gap-6">
-                                            <h2 className="font-display text-3xl sm:text-4xl text-white font-black text-center tracking-tighter animate-glow-pulse">
+                                            <h2 className="font-display text-3xl sm:text-4xl text-white font-black text-center tracking-tight animate-glow-pulse">
                                                 {t('cake.makeAWishAndBlow')}
                                             </h2>
                                             {phase === "blow-intro" && (
@@ -479,11 +485,16 @@ export const CakeCutting = () => {
                                             transition={{ duration: 0.35 }}
                                             className="flex flex-col items-center gap-3"
                                         >
+                                            {copy && (
+                                                <h2 className="font-display text-2xl sm:text-4xl text-white font-black text-center px-4 leading-tight">
+                                                    {copy.cakeMessage}
+                                                </h2>
+                                            )}
                                             <motion.button
                                                 whileHover={!reducedMotion ? { scale: 1.08, y: -2 } : undefined}
                                                 whileTap={{ scale: 0.94 }}
                                                 onClick={handleCut}
-                                                className="group relative px-10 py-4.5 rounded-full text-lg sm:text-xl font-black text-white overflow-hidden shadow-[0_10px_35px_rgba(255,255,255,0.25)] border border-white/20 backdrop-blur-md transition-all"
+                                                className="group relative px-10 py-4 rounded-full text-lg sm:text-xl font-black text-white overflow-hidden shadow-[0_10px_35px_rgba(255,255,255,0.25)] border border-white/20 backdrop-blur-md transition-all"
                                                 style={{
                                                     background: `linear-gradient(135deg, ${cake.accent}, #ff0080)`,
                                                 }}
@@ -502,7 +513,7 @@ export const CakeCutting = () => {
                                     
                                     {/* Quotes Sequence Text */}
                                     {phase === "quotes" && (
-                                        <div className="text-center w-full max-w-2xl">
+                                        <div className="text-center w-full max-w-2xl px-4">
                                             <AnimatePresence mode="wait">
                                                 {quoteIndex >= 0 && (
                                                     <motion.div key={quoteIndex} initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -20, opacity: 0 }} transition={{ duration: 0.8 }} className="flex items-center justify-center">
@@ -548,7 +559,7 @@ export const CakeCutting = () => {
                     >
                         {t('cake.selectTitle')}
                     </motion.h2>
-                    <p className="text-white/40 text-lg sm:text-xl mb-12 sm:mb-20 max-w-2xl mx-auto font-light tracking-widest uppercase">
+                    <p className={`text-lg sm:text-xl mb-12 sm:mb-20 max-w-2xl mx-auto ${copy ? "text-white/80 font-medium" : "text-white/40 font-light tracking-widest uppercase"}`}>
                         {t('cake.selectSubtitle')}
                     </p>
 

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { reportUsageStats } from "./utils/telemetry";
+import { PERSONAL } from "./config/personal";
 import "./index.css";
 
 createRoot(document.getElementById("root")!).render(
@@ -14,4 +15,4 @@ createRoot(document.getElementById("root")!).render(
 );
 
 // Anonymous, opt-out aggregate stats (controlled via VITE_REPORT_SITE / VITE_REPORT_VISITORS)
-void reportUsageStats();
+if (PERSONAL.sendUsageStats) void reportUsageStats();

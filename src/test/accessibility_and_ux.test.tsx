@@ -223,14 +223,14 @@ describe("Accessibility & Keyboard Navigation Suite", () => {
             const dialog = screen.getByRole("dialog");
             expect(dialog).toBeInTheDocument();
             expect(dialog).toHaveAttribute("aria-modal", "true");
-            expect(dialog).toHaveAccessibleName(/Share Celebration/);
+            expect(dialog).toHaveAccessibleName(/Share Vedu's Surprise/);
         });
 
         it("associates the Recipient Name label with its input", () => {
             render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
             fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
 
-            const recipientInput = screen.getByPlaceholderText("e.g. Sophia, Rahul, Ananya");
+            const recipientInput = screen.getByPlaceholderText("Birthday star's name");
             expectLabelForControl("Recipient Name", recipientInput);
         });
 
@@ -238,7 +238,7 @@ describe("Accessibility & Keyboard Navigation Suite", () => {
             render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
             fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
 
-            const relationshipSelect = getSelectWithOption("partner");
+            const relationshipSelect = getSelectWithOption("cousin");
             expectLabelForControl("Relationship", relationshipSelect);
         });
 
@@ -256,17 +256,17 @@ describe("Accessibility & Keyboard Navigation Suite", () => {
             fireEvent.keyDown(screen.getByRole("tab", { name: "Partager Maintenant" }), { key: "ArrowRight" });
             expect(screen.getByRole("tab", { name: "Créer pour Quelqu'un" })).toHaveFocus();
 
-            expectLabelForControl("Nom du Destinataire", screen.getByPlaceholderText("e.g. Sophia, Rahul, Ananya"));
-            expectLabelForControl("Relation", getSelectWithOption("partner"));
+            expectLabelForControl("Nom du Destinataire", screen.getByPlaceholderText("Birthday star's name"));
+            expectLabelForControl("Relation", getSelectWithOption("cousin"));
             expectLabelForControl("Langue", getSelectWithOption("fr"));
-            expectLabelForControl("Votre Nom (Expéditeur)", screen.getByPlaceholderText("e.g. Alex"));
+            expectLabelForControl("Votre Nom (Expéditeur)", screen.getByPlaceholderText("Your name"));
         });
 
         it("associates the Sender Name label with its input", () => {
             render(<ShareCelebrationModal isOpen={true} onClose={() => {}} />);
             fireEvent.click(screen.getByRole("tab", { name: /Customize Surprise/i }));
 
-            const senderInput = screen.getByPlaceholderText("e.g. Alex");
+            const senderInput = screen.getByPlaceholderText("Your name");
             expectLabelForControl("Your Name (Optional)", senderInput);
         });
     });

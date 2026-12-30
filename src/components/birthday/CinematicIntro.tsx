@@ -14,7 +14,9 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useTimers } from "@/hooks/use-timers";
 import { HighlightedText } from "./HighlightedText";
 import { EnvelopeLetterScene } from "./EnvelopeLetterScene";
-import { Heart } from "lucide-react";
+import { Heart, PartyPopper } from "lucide-react";
+import { usePersonalCopy } from "@/hooks/use-personal-copy";
+import { getTemplateEmojiKit } from "@/config/emojiKits";
 
 interface CinematicIntroProps {
     onComplete: () => void;
@@ -47,6 +49,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
     const { playType, playWhoosh, playReveal, playPop, playBoom } = useSoundManager();
     const { config, getAnimationPacing } = useBirthdayStore();
     const { t, isHindi, isBengali, isFrench } = useTranslation();
+    const copy = usePersonalCopy();
     const isMobile = useIsMobile();
     const { name, age, relationship, favoriteColor, gender } = config;
 
@@ -59,7 +62,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
     }, [addEffectTimer]);
 
     const spawnEmojiBurst = useCallback(() => {
-        const burstEmojis = relationship === 'friend' ? ["🎉", "😎", "🍻", "🍕", "⭐", "🔥", "🎈", "🥳"] : ["✨", "💫", "⭐", "🌟", "💖", "🥂", "🌹"];
+        const burstEmojis = copy ? getTemplateEmojiKit(useBirthdayStore.getState().config).celebration : relationship === 'friend' ? ["🎉", "😎", "🍻", "🍕", "⭐", "🔥", "🎈", "🥳"] : ["✨", "💫", "⭐", "🌟", "💖", "🥂", "🌹"];
         const bursts = Array.from({ length: 12 }, (_, i) => ({
             id: Date.now() + i,
             emoji: burstEmojis[Math.floor(Math.random() * burstEmojis.length)],
@@ -68,7 +71,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
         }));
         setEmojiBursts(bursts);
         addEffectTimer(() => setEmojiBursts([]), 2000);
-    }, [relationship, addEffectTimer]);
+    }, [copy, relationship, addEffectTimer]);
 
     const triggerRingPulse = useCallback(() => {
         setRingPulse(true);
@@ -116,6 +119,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
     });
 
     const storyLines = useMemo(() => {
+        if (copy) return copy.storyLines;
         const isMale = gender === 'male';
         const isFemale = gender === 'female';
         if (isFrench) {
@@ -224,9 +228,10 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
             "I wanted to build something that lasts as long as our *treasured memories*...",
             "So, sit back, relax, and *enjoy your celebration*! ✨"
         ];
-    }, [relationship, gender, isHindi, isBengali, isFrench]);
+    }, [copy, relationship, gender, isHindi, isBengali, isFrench]);
 
     const postChatLines = useMemo(() => {
+        if (copy) return copy.postChatLines;
         if (isFrench) {
             if (relationship === 'friend')
                 return [
@@ -313,9 +318,10 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
             "We put our whole hearts into this, just for you...",
             "Let the *celebration begin*! ✨",
         ];
-    }, [relationship, isHindi, isBengali, isFrench]);
+    }, [copy, relationship, isHindi, isBengali, isFrench]);
 
     const finalLines = useMemo(() => {
+        if (copy) return copy.finalLines;
         if (isFrench) {
             if (relationship === 'partner')
                 return [
@@ -402,7 +408,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
             "May your kindness always come back to you *tenfold* ✨",
             "We *love you* so much! 💖"
         ];
-    }, [name, relationship, isHindi, isBengali, isFrench, t]);
+    }, [copy, name, relationship, isHindi, isBengali, isFrench, t]);
 
     const effectiveStoryLines = useMemo(() => {
         if (!age) return storyLines;
@@ -416,6 +422,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
         return [...storyLines.slice(0, -1), ageLine, storyLines[storyLines.length - 1]];
     }, [age, storyLines, isHindi, isBengali, isFrench]);
 
+    const letterDuration = copy ? copy.introLetterDuration : 14000 * speedMultiplier;
     const primaryColor = favoriteColor || '#FF2A6D';
 
     // Scene progression orchestrator — ONLY triggers when scene changes
@@ -462,7 +469,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
         if (scene === "envelope-letter") {
             addTimer(() => {
                 setScene("special-message");
-            }, 14000 * speedMultiplier);
+            }, letterDuration);
         }
 
         if (scene === "special-message") {
@@ -529,7 +536,7 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
             }, endTime + 3500);
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [scene, speedMultiplier, effectiveStoryLines.length, postChatLines.length, finalLines.length, clearTimers, addTimer]);
+    }, [scene, speedMultiplier, letterDuration, effectiveStoryLines.length, postChatLines.length, finalLines.length, clearTimers, addTimer]);
 
     const handleChatComplete = useCallback(() => {
         actionsRef.current.playWhoosh();
@@ -548,9 +555,9 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
             style={{ background: 'transparent' }}
         >
             {/* Dreamy Ambient Bokeh Auras (GPU-optimized multi-stop radial gradients) */}
-            <div className="absolute top-[8%] left-[12%] w-[32rem] h-[32rem] rounded-full bg-[radial-gradient(circle,rgba(255,75,130,0.18)_0%,rgba(255,75,130,0.08)_40%,transparent_70%)] pointer-events-none animate-subtle-float" />
+            <div className="absolute top-[8%] left-[12%] w-[32rem] h-[32rem] rounded-full bg-[radial-gradient(circle,rgba(125,175,255,0.18)_0%,rgba(125,175,255,0.08)_40%,transparent_70%)] pointer-events-none animate-subtle-float" />
             <div className="absolute top-[18%] right-[12%] w-[30rem] h-[30rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,100,0.14)_0%,rgba(255,200,100,0.05)_40%,transparent_70%)] pointer-events-none animate-pulse" />
-            <div className="absolute bottom-[10%] left-[25%] w-[36rem] h-[36rem] rounded-full bg-[radial-gradient(circle,rgba(180,60,140,0.16)_0%,rgba(180,60,140,0.06)_40%,transparent_70%)] pointer-events-none" />
+            <div className="absolute bottom-[10%] left-[25%] w-[36rem] h-[36rem] rounded-full bg-[radial-gradient(circle,rgba(240,150,215,0.16)_0%,rgba(240,150,215,0.06)_40%,transparent_70%)] pointer-events-none" />
 
             <AnimatePresence mode="wait">
                 {scene === "storytelling" && (
@@ -566,20 +573,24 @@ export const CinematicIntro = ({ onComplete }: CinematicIntroProps) => {
                             <motion.div
                                 animate={{
                                     scale: [1, 1.15, 1, 1.2, 1],
-                                    boxShadow: [
+                                    boxShadow: copy ? [
+                                        "0 0 25px rgba(185, 165, 255, 0.4)",
+                                        "0 0 45px rgba(255, 214, 120, 0.6)",
+                                        "0 0 25px rgba(185, 165, 255, 0.4)",
+                                    ] : [
                                         "0 0 25px rgba(255, 105, 180, 0.4)",
                                         "0 0 45px rgba(255, 42, 109, 0.7)",
                                         "0 0 25px rgba(255, 105, 180, 0.4)",
                                     ],
                                 }}
                                 transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-                                className="w-16 h-16 rounded-full border border-pink-400/40 flex items-center justify-center backdrop-blur-md bg-gradient-to-br from-pink-500/20 via-rose-500/10 to-transparent"
+                                className={`w-16 h-16 rounded-full border flex items-center justify-center backdrop-blur-md ${copy ? "border-white/20 bg-white/10" : "border-pink-400/40 bg-gradient-to-br from-pink-500/20 via-rose-500/10 to-transparent"}`}
                             >
-                                <Heart
+                                {copy ? <PartyPopper size={28} className="text-amber-200" /> : <Heart
                                     size={28}
                                     fill="#FF2A6D"
                                     className="text-[#FF2A6D] drop-shadow-[0_0_14px_rgba(255,42,109,0.85)]"
-                                />
+                                />}
                             </motion.div>
                         </div>
 

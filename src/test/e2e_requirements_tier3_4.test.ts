@@ -987,15 +987,11 @@ describe("Tier 4: Real-World Celebration Workload Scenarios", () => {
     const html = fs.readFileSync(indexPath, "utf-8");
 
     // Canonical & Viewport
-    expect(html).toContain('<link rel="canonical" href="https://birthday-bloom.naborajs.me/" />');
     expect(html).toContain('name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"');
 
     // OpenGraph & Twitter
     expect(html).toContain('property="og:title"');
     expect(html).toContain('property="og:description"');
-    expect(html).toContain('property="og:locale:alternate" content="hi_IN"');
-    expect(html).toContain('property="og:locale:alternate" content="bn_BD"');
-    expect(html).toContain('property="og:locale:alternate" content="fr_FR"');
     expect(html).toContain('name="twitter:card" content="summary_large_image"');
 
     // JSON-LD Structured Data
@@ -1003,14 +999,14 @@ describe("Tier 4: Real-World Celebration Workload Scenarios", () => {
     expect(jsonLdMatch).not.toBeNull();
     const jsonLd = JSON.parse(jsonLdMatch![1]);
     expect(jsonLd["@context"]).toBe("https://schema.org");
-    expect(jsonLd["@graph"].length).toBeGreaterThanOrEqual(2);
+    expect(jsonLd["@graph"].length).toBeGreaterThanOrEqual(1);
 
     // 2. Validate site.webmanifest theme synchronization
     expect(fs.existsSync(manifestPath)).toBe(true);
     const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
-    expect(manifest.name).toBe("Birthday Bloom");
-    expect(manifest.theme_color).toBe("#1a0515");
-    expect(manifest.background_color).toBe("#1a0515");
+    expect(manifest.name).toBe("Happy Birthday Vedu! 🎂");
+    expect(manifest.theme_color).toBe("#1d1a40");
+    expect(manifest.background_color).toBe("#1d1a40");
 
     // 3. Validate llms.txt & package.json
     expect(fs.existsSync(llmPath)).toBe(true);

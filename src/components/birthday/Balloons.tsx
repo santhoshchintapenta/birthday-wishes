@@ -24,6 +24,8 @@ export const Balloons = ({ count = 20 }: {
     const colors = useMemo(() => {
         if (relationship === 'partner')
             return ["hsl(340, 85%, 60%)", "hsl(320, 70%, 50%)", "hsl(0, 80%, 55%)", "hsl(45, 100%, 70%)"];
+        if (relationship === 'cousin')
+            return ["hsl(212, 100%, 76%)", "hsl(258, 90%, 78%)", "hsl(333, 85%, 80%)", "hsl(44, 95%, 68%)", "hsl(42, 80%, 90%)"];
         if (relationship === 'friend')
             return ["hsl(200, 90%, 60%)", "hsl(160, 80%, 50%)", "hsl(270, 70%, 65%)", "hsl(330, 90%, 60%)"];
         return ["hsl(30, 90%, 65%)", "hsl(45, 100%, 60%)", "hsl(20, 80%, 70%)", "hsl(200, 70%, 75%)"];

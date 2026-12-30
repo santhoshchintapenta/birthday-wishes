@@ -78,7 +78,7 @@ describe("Dynamic SEO, URL Parameters & Viral Sharing Test Suite", () => {
         render(<SEOTestComponent config={customConfig} />);
       });
 
-      expect(document.title).toBe("Happy Birthday Sophia! | Birthday Bloom");
+      expect(document.title).toBe("Happy Birthday Sophia! 🎂");
 
       const descMeta = document.querySelector('meta[name="description"]');
       expect(descMeta).not.toBeNull();
@@ -212,7 +212,7 @@ describe("Dynamic SEO, URL Parameters & Viral Sharing Test Suite", () => {
       });
 
       expect(modal).not.toBeNull();
-      expect(document.body.textContent).toContain("Share Celebration");
+      expect(document.body.textContent).toContain("Share Vedu's Surprise");
       expect(document.body.textContent).toContain("WhatsApp");
       expect(document.body.textContent).toContain("Telegram");
       expect(document.body.textContent).toContain("Facebook");

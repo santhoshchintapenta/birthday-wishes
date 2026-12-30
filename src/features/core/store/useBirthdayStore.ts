@@ -17,6 +17,7 @@ import { normalizeLanguage } from '@/i18n/languageUtils';
 import { parseBirthdayDate } from '@/utils/dateUtils';
 import { normalizeImageUrl } from '@/utils/mediaUtils';
 import { resolvePasswordLock } from '@/utils/password';
+import { PERSONAL, PERSONAL_PHOTOS } from '@/config/personal';
 
 export type { RelationshipType, GenderType };
 export interface BirthdayConfig {
@@ -141,22 +142,22 @@ const parseEnvJson = <T>(value: unknown): T | null => {
         return null;
     }
 };
-const envName = parseEnvString(import.meta.env.VITE_BIRTHDAY_NAME, import.meta.env.VITE_USER_NAME);
+const envName = parseEnvString(import.meta.env.VITE_BIRTHDAY_NAME, import.meta.env.VITE_USER_NAME) || PERSONAL.recipientName;
 const rawRel = parseEnvString(
     import.meta.env.VITE_BIRTHDAY_RELATIONSHIP,
     import.meta.env.VITE_RELATIONSHIP,
     import.meta.env.VITE_THEME,
     import.meta.env.VITE_ROLE
 );
-const envRelationship: RelationshipType = normalizeRelationship(rawRel);
+const envRelationship: RelationshipType = normalizeRelationship(rawRel || PERSONAL.relationship);
 
 const rawGender = parseEnvString(import.meta.env.VITE_BIRTHDAY_GENDER, import.meta.env.VITE_GENDER);
-const envGender: GenderType = normalizeGender(rawGender);
+const envGender: GenderType = normalizeGender(rawGender || PERSONAL.gender);
 
 const envColor = parseEnvString(import.meta.env.VITE_BIRTHDAY_COLOR, import.meta.env.VITE_THEME_COLOR, import.meta.env.VITE_FAVORITE_COLOR) ||
-    (envRelationship === 'partner' ? '#FF2A6D' : envRelationship === 'friend' ? '#00D2FF' : '#FF6B6B');
+    (envRelationship === 'partner' ? '#FF2A6D' : envRelationship === 'friend' ? '#00D2FF' : envRelationship === PERSONAL.relationship ? PERSONAL.themeColor : '#FF6B6B');
 const envMessage = parseEnvString(import.meta.env.VITE_BIRTHDAY_CUSTOM_MESSAGE, import.meta.env.VITE_CUSTOM_MESSAGE);
-const envSenderName = parseEnvString(import.meta.env.VITE_BIRTHDAY_WISHER_NAME, import.meta.env.VITE_WISHER_NAME);
+const envSenderName = parseEnvString(import.meta.env.VITE_BIRTHDAY_WISHER_NAME, import.meta.env.VITE_WISHER_NAME) || PERSONAL.senderName;
 const envAge = parseEnvNumber(import.meta.env.VITE_BIRTHDAY_AGE, null);
 const envDate = parseBirthdayDate(import.meta.env.VITE_BIRTHDAY_DATE);
 const envItems = parseEnvList(import.meta.env.VITE_BIRTHDAY_INTERESTS, import.meta.env.VITE_FAVORITE_ITEMS);
@@ -202,7 +203,7 @@ for (const source of rawPhotoSources) {
         }
     }
 }
-const envPhotos = collectedPhotos;
+const envPhotos = collectedPhotos.length > 0 ? collectedPhotos : PERSONAL_PHOTOS;
 const envPhotoCaptions = parseEnvList(import.meta.env.VITE_PHOTO_CAPTIONS);
 const envVideos = [
     import.meta.env.VITE_VIDEO_1,
@@ -301,6 +302,8 @@ const envAnimationSpeed: BirthdayConfig['animationSpeed'] =
         ? envAnimationSpeedRaw
         : undefined;
 const urlOverrides = parseBirthdayUrlParams();
+// This is a gift for a cousin, so a link must not be able to switch it to the romantic version
+if (urlOverrides.relationship === 'partner') delete urlOverrides.relationship;
 const passwordLock = resolvePasswordLock(urlOverrides, {
     password: envPassword,
     passwordRequired: envPasswordRequired,

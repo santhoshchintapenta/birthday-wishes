@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { BirthdayConfig } from '../store/useBirthdayStore';
 import { normalizeLanguage, useTranslation } from '@/i18n';
+import { resolvePersonalCopy } from '@/config/personal';
 import { buildPublicUrl, DEFAULT_SITE_URL } from '@/utils/urlUtils';
 
 const setMetaTag = (selector: string, attribute: 'name' | 'property', key: string, content: string) => {
@@ -53,6 +54,7 @@ export const useDynamicSEO = (config: BirthdayConfig) => {
     const sender = config.senderName?.trim();
 
     const activeLanguage = normalizeLanguage(config.language || language);
+    const copy = resolvePersonalCopy({ name: rawName, senderName: sender, relationship: config.relationship, language: activeLanguage });
     const isFr = activeLanguage === 'fr';
     const isBn = activeLanguage === 'bn';
     const isHi = activeLanguage === 'hi';
@@ -61,29 +63,30 @@ export const useDynamicSEO = (config: BirthdayConfig) => {
     let title: string;
     if (rawName) {
       const greeting = t('common.happyBirthday');
-      title = `${greeting} ${rawName}! | Birthday Bloom`;
+      title = `${greeting} ${rawName}! 🎂`;
     } else {
       title = isFr
-        ? "Birthday Bloom | Site Magique de Célébration d'Anniversaire Cinématographique"
+        ? "Site Magique de Célébration d'Anniversaire Cinématographique"
         : isBn
-          ? "Birthday Bloom | জাদুকরী ও আবেগঘন জন্মদিনের শুভেচ্ছা ওয়েবসাইট"
+          ? "জাদুকরী ও আবেগঘন জন্মদিনের শুভেচ্ছা ওয়েবসাইট"
           : isHi
-            ? "Birthday Bloom | जादुई और भावनात्मक जन्मदिन का सरप्राइज"
-            : "Birthday Bloom | Magical Cinematic Birthday Celebration Website";
+            ? "जादुई और भावनात्मक जन्मदिन का सरप्राइज"
+            : "A Magical Birthday Celebration";
     }
+    if (copy) title = copy.siteTitle;
     document.title = title;
 
     // 2. Dynamic Description
     let description: string;
     if (rawName) {
       if (isFr) {
-        description = `Célébrez l'anniversaire de ${rawName} avec une expérience cinématographique magique : gâteau 3D, feux d'artifice, galerie de souvenirs et mots d'amour sur Birthday Bloom.`;
+        description = `Célébrez l'anniversaire de ${rawName} avec une expérience cinématographique magique : gâteau 3D, feux d'artifice, galerie de souvenirs et mots du cœur.`;
       } else if (isBn) {
-        description = `${rawName}-এর জন্মদিনে একটি জাদুকরী ও স্মরণীয় উপহার: ৩ডি কেক কাটা, আতশবাজি, ফটো গ্যালারি ও আবেগময় চিঠি নিয়ে Birthday Bloom।`;
+        description = `${rawName}-এর জন্মদিনে একটি জাদুকরী ও স্মরণীয় উপহার: ৩ডি কেক কাটা, আতশবাজি, ফটো গ্যালারি ও আবেগময় চিঠি নিয়ে।`;
       } else if (isHi) {
-        description = `${rawName} के जन्मदिन पर एक जादुई और यादगार तोहफा: 3D केक कटिंग, आतिशबाजी, फोटो गैलरी और दिल को छू लेने वाले संदेश के साथ Birthday Bloom।`;
+        description = `${rawName} के जन्मदिन पर एक जादुई और यादगार तोहफा: 3D केक कटिंग, आतिशबाजी, फोटो गैलरी और दिल को छू लेने वाले संदेश के साथ।`;
       } else {
-        description = `Celebrate ${rawName}'s birthday with a magical cinematic experience featuring 3D cake cutting, fireworks, custom photo memories, and heartfelt wishes on Birthday Bloom.`;
+        description = `Celebrate ${rawName}'s birthday with 3D cake cutting, fireworks, photo memories and heartfelt wishes.`;
       }
     } else {
       description = isFr
@@ -95,6 +98,7 @@ export const useDynamicSEO = (config: BirthdayConfig) => {
             : "Experience a breathtaking, cinematic birthday celebration website with physics animations, emotional storytelling, custom photo galleries, and festive interactions crafted with love.";
     }
 
+    if (copy) description = copy.siteDescription;
     setMetaTag('meta[name="description"]', 'name', 'description', description);
 
     // 3. Dynamic Keywords
@@ -104,8 +108,6 @@ export const useDynamicSEO = (config: BirthdayConfig) => {
       'birthday surprise',
       'cinematic birthday celebration',
       '3d cake cutting online',
-      'birthday bloom',
-      'naboraj sarkar',
     ];
     if (rawName) {
       baseKeywords.push(`${rawName} birthday`, `happy birthday ${rawName}`, `${relationship} birthday surprise`);
@@ -113,9 +115,9 @@ export const useDynamicSEO = (config: BirthdayConfig) => {
     setMetaTag('meta[name="keywords"]', 'name', 'keywords', baseKeywords.join(', '));
 
     // 4. OpenGraph Tags
-    const ogTitle = rawName 
-      ? `A Magical Birthday Surprise Just For ${rawName} ✨ — Birthday Bloom` 
-      : 'A Magical Birthday Surprise Just For You ✨ — Birthday Bloom';
+    const ogTitle = copy ? copy.sharePreviewTitle : rawName 
+      ? `A Magical Birthday Surprise Just For ${rawName} ✨` 
+      : 'A Magical Birthday Surprise Just For You ✨';
     
     const locale = isFr ? 'fr_FR' : isBn ? 'bn_BD' : isHi ? 'hi_IN' : 'en_US';
     
@@ -139,7 +141,7 @@ export const useDynamicSEO = (config: BirthdayConfig) => {
       '@context': 'https://schema.org',
       '@type': 'SocialEvent',
       '@id': `${currentUrl.split('?')[0]}#celebration-event`,
-      name: rawName ? `${rawName}'s Birthday Celebration` : 'Birthday Bloom Celebration',
+      name: rawName ? `${rawName}'s Birthday Celebration` : 'Birthday Celebration',
       description: description,
       url: currentUrl,
       startDate,

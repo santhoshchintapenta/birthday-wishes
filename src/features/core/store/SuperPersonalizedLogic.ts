@@ -4,6 +4,7 @@ import { BENGALI_EMOTIONAL_LETTERS, BENGALI_BIG_WISHES } from '@/config/bengaliT
 import { FRENCH_EMOTIONAL_LETTERS, FRENCH_BIG_WISHES } from '@/config/frenchTemplates';
 import { RelationshipType, GenderType } from './relationshipUtils';
 import { normalizeLanguage } from '@/i18n/languageUtils';
+import { PERSONAL, getPersonalCopy } from '@/config/personal';
 
 const LETTER_CATALOG = {
     en: EMOTIONAL_LETTERS,
@@ -93,7 +94,7 @@ export const getBigWishes = (
     // With an empty name, the wishes are written without one instead of leaving ", ." or a doubled name.
     const hasName = name.trim().length > 0;
     const nameTail = hasName ? `, ${name}` : "";
-    const wishes = [
+    const wishes = relationship === PERSONAL.relationship ? getPersonalCopy(name).bigWishes : [
         { emoji: "🚀", wish: hasName ? `May your ${name} brand reach new galaxies this year!` : `May this year reach new galaxies!` },
         { emoji: "💎", wish: `You are a diamond in the rough${hasName ? `, ${name}` : ""}. Stay precious.` }
     ];

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useSoundManager } from "./SoundManager";
 import { useTranslation } from "@/i18n";
+import { usePersonalCopy } from "@/hooks/use-personal-copy";
 import { Heart, Sparkles, ArrowRight } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTimers } from "@/hooks/use-timers";
@@ -29,9 +30,16 @@ export const EnvelopeLetterScene = ({
     const { config } = useBirthdayStore();
     const { playPop, playWhoosh, playType } = useSoundManager();
     const { isHindi, isBengali, isFrench, language } = useTranslation();
+    const copy = usePersonalCopy();
     const isMobile = useIsMobile();
     const { addTimer } = useTimers();
     const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    // Keeps the line being written in view until the reader scrolls for themselves
+    const cardRef = useRef<HTMLDivElement>(null);
+    const cursorRef = useRef<HTMLSpanElement>(null);
+    const followTypingRef = useRef(true);
+    const stopFollowing = () => { followTypingRef.current = false; };
 
     const relationship = config.relationship || "partner";
     const senderName = config.senderName || "";
@@ -209,12 +217,24 @@ export const EnvelopeLetterScene = ({
         }
     }, [isExtracted, typedLength, letterGraphemes.length, isMobile, playType]);
 
+    useEffect(() => {
+        const card = cardRef.current;
+        if (!card || !followTypingRef.current) return;
+        if (isTypingDone) {
+            card.scrollTop = card.scrollHeight;
+        } else if (cursorRef.current) {
+            const hidden = cursorRef.current.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom + 72;
+            if (hidden > 0) card.scrollTop += hidden;
+        }
+    }, [typedLength, isTypingDone]);
+
     const displayedContent = useMemo(
         () => letterGraphemes.slice(0, typedLength).join(""),
         [letterGraphemes, typedLength]
     );
 
     const handleRevealAll = () => {
+        stopFollowing();
         if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
         setTypedLength(letterGraphemes.length);
         setIsTypingDone(true);
@@ -243,7 +263,7 @@ export const EnvelopeLetterScene = ({
                                 💜
                             </span>
                             <h3 className="font-display italic text-2xl sm:text-3xl text-white font-bold tracking-wide mt-2 drop-shadow-lg">
-                                {isFrench
+                                {copy ? copy.letterTeaser : isFrench
                                     ? "Pendant ce temps, la surprise 😭💌"
                                     : isBengali
                                         ? "এদিকে তোমার জন্য বিশেষ চিঠি 😭💌"
@@ -310,6 +330,9 @@ export const EnvelopeLetterScene = ({
                     /* The Realistic Luxury Parchment Letter */
                     <motion.div
                         key="letter-card"
+                        ref={cardRef}
+                        onWheel={stopFollowing}
+                        onTouchMove={stopFollowing}
                         initial={{ opacity: 0, scale: 0.88, y: 60 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
@@ -371,7 +394,7 @@ export const EnvelopeLetterScene = ({
                         {/* Title Header */}
                         <div className="relative z-10 text-center mb-6 sm:mb-8 pr-12 sm:pr-14">
                             <h2 className="font-display italic text-2xl sm:text-4xl font-bold text-[#3B1F2B] tracking-tight drop-shadow-[0_1px_2px_rgba(255,255,255,0.8)]">
-                                {config.letterTitle || (
+                                {config.letterTitle || copy?.letterTitle || (
                                     isFrench
                                         ? "Un Message de Mon Cœur"
                                         : isBengali
@@ -408,14 +431,14 @@ export const EnvelopeLetterScene = ({
                             <span className="sr-only">{fullLetterText}</span>
                             <span aria-hidden="true">{displayedContent}</span>
                             {!isTypingDone && (
-                                <span className="inline-block w-[2.5px] h-[1.1em] ml-1 bg-[#C9184A] animate-blink align-middle shadow-[0_0_8px_rgba(201,24,74,0.7)]" />
+                                <span ref={cursorRef} className="inline-block w-[2.5px] h-[1.1em] ml-1 bg-[#C9184A] animate-blink align-middle shadow-[0_0_8px_rgba(201,24,74,0.7)]" />
                             )}
                         </div>
 
                         {/* Luxury Stationery Footer / Sign-off & Stickers */}
                         <div className="relative z-10 mt-8 pt-4 border-t border-[#D4AF37]/35 flex items-center justify-between">
                             <div className="font-script text-lg sm:text-xl md:text-2xl text-[#5C3215] font-bold tracking-wide">
-                                {senderName ? `— ${senderName}` : `— Yours Forever 💕`}
+                                {copy && !config.letterOverride ? copy.letterFooter : senderName ? `— ${senderName}` : `— Yours Forever 💕`}
                             </div>
                             <div className="flex items-center gap-1.5 text-3xl sm:text-4xl filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.15)] select-none animate-subtle-float">
                                 {emojiKit.accent?.length > 0

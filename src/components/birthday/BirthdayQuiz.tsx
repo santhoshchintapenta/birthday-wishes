@@ -4,6 +4,7 @@ import { useBirthdayStore } from "@/features/core/store/useBirthdayStore";
 import { useSoundManager } from "@/components/birthday/SoundManager";
 import { useConfetti } from "@/components/birthday/Confetti";
 import { useTranslation } from "@/i18n";
+import { usePersonalCopy } from "@/hooks/use-personal-copy";
 import { useTimers } from "@/hooks/use-timers";
 import { Trophy, Star, Heart, Flame, Sparkles, CheckCircle2, XCircle } from "lucide-react";
 interface Question {
@@ -23,6 +24,7 @@ const QuizRound = () => {
     const { fireCannon, fireStars } = useConfetti();
     const { addTimer } = useTimers();
     const { isHindi, isBengali, isFrench } = useTranslation();
+    const copy = usePersonalCopy();
     const [currentIdx, setCurrentIdx] = useState(0);
     const [score, setScore] = useState(0);
     const [showResult, setShowResult] = useState(false);
@@ -171,7 +173,7 @@ const QuizRound = () => {
             });
             return base;
         }
-        const base: Question[] = [
+        const base: Question[] = copy ? [...copy.quiz] : [
             {
                 q: `Who is undeniably the most legendary person born on this day?`,
                 options: ["Albert Einstein", "Some Celebrity", displayName, "A Penguin"],
@@ -209,14 +211,14 @@ const QuizRound = () => {
                 reason: "Real coders know... production bugs on Friday are pure nightmare fuel!"
             });
         }
-        base.push({
+        if (!copy) base.push({
             q: `If ${displayName} had a superpower, what would their hero name be?`,
             options: ["Captain Sleep", "The Procrastinator", "Super Legend Birthday Star 🦸‍♂️", "Iron Coffee"],
             correct: 2,
             reason: "Today, they are the hero this world needs!"
         });
         return base;
-    }, [config, isHindi, isBengali, isFrench]);
+    }, [config, copy, isHindi, isBengali, isFrench]);
     const currentQuestion = questions[currentIdx];
     if (!currentQuestion) return null;
     const handleSelect = (index: number) => {
